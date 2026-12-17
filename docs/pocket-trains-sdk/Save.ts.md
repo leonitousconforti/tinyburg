@@ -936,8 +936,8 @@ response, once base64 decoded, are the save's UTF-8 text deflated with zlib
 Decoding fails on bytes that are not zlib or do not inflate to UTF-8 text,
 and keeps a leading byte order mark, which `SaveData` then rejects
 rather than dropping it. Any bytes this decodes encode to bytes that inflate
-to the same text, byte for byte, but are not the game's bytes, since its
-zlib compresses differently.
+to the same text, byte for byte, but need not be the game's bytes, since its
+zlib may compress differently.
 
 **Signature**
 

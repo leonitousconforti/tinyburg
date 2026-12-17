@@ -684,8 +684,8 @@ const streamThrough = (bytes: Uint8Array, transform: CompressionStream | Decompr
  * Decoding fails on bytes that are not zlib or do not inflate to UTF-8 text,
  * and keeps a leading byte order mark, which {@link SaveData} then rejects
  * rather than dropping it. Any bytes this decodes encode to bytes that inflate
- * to the same text, byte for byte, but are not the game's bytes, since its
- * zlib compresses differently.
+ * to the same text, byte for byte, but need not be the game's bytes, since its
+ * zlib may compress differently.
  *
  * @since 1.0.0
  * @category Schemas

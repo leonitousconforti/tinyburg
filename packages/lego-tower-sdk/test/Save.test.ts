@@ -65,12 +65,12 @@ describe("Save", () => {
             expect(save).toStrictEqual(yield* Schema.decodeEffect(Save.SaveData)(withoutSecrets(enriched)));
             expect(zlib.inflateSync(bytes).toString("utf8")).toBe(withoutSecrets(enriched));
 
-            // Encoding compresses the same way the game does.
+            // Encoding writes zlib that inflates to what SaveData encodes. The
+            // compressed bytes depend on the zlib Node.js was built with.
             const encoded = yield* Schema.encodeEffect(Save.SaveDataFromBytes)(
                 yield* Schema.decodeEffect(Save.SaveData)(withoutSecrets(enriched))
             );
             expect(zlib.inflateSync(encoded).toString("utf8")).toBe(yield* Schema.encodeEffect(Save.SaveData)(save));
-            expect(Buffer.from(zlib.deflateSync(withoutSecrets(enriched))).toString("base64")).toBe(base64);
         })
     );
 
@@ -133,8 +133,7 @@ describe("Save", () => {
             it.effect("reads the copy the sync server holds", () =>
                 Effect.gen(function* () {
                     // What com.nimblebit.nbsync.SyncPush pushes: the save without
-                    // playerS and playerE, zlib-compressed (java.util.zip.Deflater
-                    // with its defaults, which node:zlib's defaults match).
+                    // playerS and playerE, zlib-compressed.
                     const pushed = withoutSecrets(text);
                     expect(pushed).not.toContain("playerS");
                     const bytes = new Uint8Array(zlib.deflateSync(pushed));

@@ -2,6 +2,7 @@ import { DateTime, Effect, Redacted, Schema } from "effect";
 
 import * as fs from "node:fs";
 import { inspect } from "node:util";
+import * as zlib from "node:zlib";
 
 import { describe, expect, it } from "@effect/vitest";
 import { Buildings, Missions, Save, Upgrades } from "@tinyburg/bitcity-sdk";
@@ -211,11 +212,12 @@ describe("SaveData", () => {
 });
 
 describe("SaveDataFromBytes", () => {
-    it.effect("decodes the cloud save and encodes the same bytes", () =>
+    it.effect("decodes the cloud save and encodes zlib that inflates to the same text", () =>
         Effect.gen(function* () {
             const decoded = yield* Schema.decodeEffect(Save.SaveDataFromBytes)(cloudBytes, strict);
             const encoded = yield* Schema.encodeEffect(Save.SaveDataFromBytes)(decoded);
-            expect(encoded).toStrictEqual(cloudBytes);
+            // Not the compressed bytes: those depend on the zlib Node.js was built with.
+            expect(zlib.inflateSync(encoded).toString("utf8")).toBe(zlib.inflateSync(cloudBytes).toString("utf8"));
         })
     );
 

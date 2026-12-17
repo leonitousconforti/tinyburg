@@ -1274,9 +1274,12 @@ PlayerPrefs, cuts out `playerS` and `playerE`, and compresses it with
 back through `NBSync.decodeSave` (Base64, `Inflater`) to
 `LTPlayer.HandleSyncSave`. The game's `NBSync.encodeSave` gave exactly
 Base64 of zlib's default compression on the emulator; no server response
-was fetched to compare. Decoding and encoding are asynchronous (they use
-the platform's `DecompressionStream` and `CompressionStream`), so use the
-effectful or promise based decode and encode functions with it.
+was fetched to compare. Encoding gives bytes that inflate to the text
+`SaveData` encodes to, which need not be the game's bytes, since
+runtimes ship different builds of zlib. Decoding and encoding are
+asynchronous (they use the platform's `DecompressionStream` and
+`CompressionStream`), so use the effectful or promise based decode and
+encode functions with it.
 
 **Signature**
 
@@ -1577,6 +1580,6 @@ declare const SaveDataFromBytes: Schema.decodeTo<
 >
 ```
 
-[Source](https://github.com/leonitousconforti/tinyburg/blob/main/packages/lego-tower-sdk/src/Save.ts#L751)
+[Source](https://github.com/leonitousconforti/tinyburg/blob/main/packages/lego-tower-sdk/src/Save.ts#L754)
 
 Since v1.0.0

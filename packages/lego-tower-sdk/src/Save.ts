@@ -741,9 +741,12 @@ const ZlibUtf8 = SchemaTransformation.transformEffect({
  * back through `NBSync.decodeSave` (Base64, `Inflater`) to
  * `LTPlayer.HandleSyncSave`. The game's `NBSync.encodeSave` gave exactly
  * Base64 of zlib's default compression on the emulator; no server response
- * was fetched to compare. Decoding and encoding are asynchronous (they use
- * the platform's `DecompressionStream` and `CompressionStream`), so use the
- * effectful or promise based decode and encode functions with it.
+ * was fetched to compare. Encoding gives bytes that inflate to the text
+ * {@link SaveData} encodes to, which need not be the game's bytes, since
+ * runtimes ship different builds of zlib. Decoding and encoding are
+ * asynchronous (they use the platform's `DecompressionStream` and
+ * `CompressionStream`), so use the effectful or promise based decode and
+ * encode functions with it.
  *
  * @since 1.0.0
  * @category Schemas

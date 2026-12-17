@@ -573,9 +573,9 @@ const transformBytes = (
  *
  * Verified by inflating the `data` the game pulled and comparing it with the
  * string `NBSync.decodeSave` returned for it. Encoding compresses with the
- * runtime's zlib at its default level, which gave back the server's exact
- * bytes on Node.js. Leave `playerS` and `playerE` out to match what the game
- * uploads.
+ * runtime's zlib at its default level. What it writes inflates to the save's
+ * text, but need not be the game's bytes, since runtimes ship different builds
+ * of zlib. Leave `playerS` and `playerE` out to match what the game uploads.
  *
  * @since 1.0.0
  * @category Schemas
