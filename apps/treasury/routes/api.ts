@@ -25,7 +25,7 @@
  * hands back only as the list `treasury:list_inventory` was consented for.
  */
 
-import { DateTime, Duration, Effect, Layer, Option, Schema } from "effect";
+import { DateTime, Duration, Effect, Fiber, Layer, Option, Schema } from "effect";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import type { Trade } from "../domain/model.ts";
@@ -86,13 +86,22 @@ const TreasuryGroupLive = HttpApiBuilder.group(
          * The caller's linked towers, to find the offers addressed to them. None
          * if they cannot be listed right now, which hides those offers and
          * nothing else: a trader who never connected, or a provider that is
-         * down, is no reason to keep anybody from their own trades.
+         * down or slow, is no reason to keep anybody from their own trades.
+         *
+         * The listing runs in a fiber of its own because a token exchange cannot
+         * be interrupted, so a timeout around it would wait for it to end.
          */
-        const linkedPlayers = (userId: string): Effect.Effect<ReadonlyArray<PlayerId>> =>
-            tinyburg.listAccounts(userId).pipe(
-                Effect.map((linked) => linked.map((account) => account.playerId)),
-                Effect.orElseSucceed(() => [])
-            );
+        const linkedPlayers = Effect.fnUntraced(
+            function* (userId: string) {
+                const listing = yield* Effect.forkDetach(tinyburg.listAccounts(userId));
+                const linked = yield* Fiber.join(listing).pipe(
+                    Effect.timeout("3 seconds"),
+                    Effect.ensuring(Effect.forkDetach(Fiber.interrupt(listing)))
+                );
+                return linked.map((account) => account.playerId);
+            },
+            Effect.orElseSucceed((): ReadonlyArray<PlayerId> => [])
+        );
 
         /** A trade as the api describes it, from one caller's point of view. */
         const encodeTrade = Effect.fnUntraced(function* (trade: Trade, userId: string) {

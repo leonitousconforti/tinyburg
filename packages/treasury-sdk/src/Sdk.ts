@@ -206,7 +206,7 @@ export const LedgerEvent = Schema.Struct({
 
 /**
  * A trade with its legs and its history, for the participants, or for any
- * trader while it is an open offer.
+ * trader who could accept it.
  *
  * @since 1.0.0
  * @category Schemas
