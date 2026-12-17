@@ -1,8 +1,8 @@
-diff --git a/dist/chunks/run.CjdgFZiW.js b/dist/chunks/run.CjdgFZiW.js
-index d2a302f3d62b186039eb505663ae9d04676981a6..833f0974dd7617d3ff5793a6954d27e1e202f4a3 100644
---- a/dist/chunks/run.CjdgFZiW.js
-+++ b/dist/chunks/run.CjdgFZiW.js
-@@ -3015,7 +3015,7 @@ function formatTitle(template, items, idx) {
+diff --git a/dist/chunks/run.zBhXlcZQ.js b/dist/chunks/run.zBhXlcZQ.js
+index 25caa1090cd23b930c863b2f42b4cfd5c1675713..1cc3d558250150a63899076760f735d79e6cc20d 100644
+--- a/dist/chunks/run.zBhXlcZQ.js
++++ b/dist/chunks/run.zBhXlcZQ.js
+@@ -3078,7 +3078,7 @@ function formatTitle(template, items, idx) {
  	const inspectOptions = { truncate: runner.config.taskTitleValueFormatTruncate };
  	const isObjectItem = isObject(items[0]);
  	function formatAttribute(s) {
