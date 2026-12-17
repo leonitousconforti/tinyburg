@@ -158,7 +158,7 @@ export const ItemSpec = Schema.Union([GiftItem, SpliceItems]);
 /**
  * A trade as the api describes it. `gives` and `wants` are always from the
  * proposer's point of view; `role` is which side the caller is on, absent for
- * an open offer the caller could accept.
+ * an offer the caller could accept.
  *
  * @since 1.0.0
  * @category Schemas
