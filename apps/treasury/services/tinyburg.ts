@@ -14,13 +14,15 @@
  * than leaving it to trip family revocation on the next saga. For the same
  * reason two exchanges for one trader never run at once (an api request and
  * a saga acting for the same person would otherwise present the same token
- * twice), and the access token one exchange yields is reused until shortly
- * before it expires rather than spending the grant on every call.
+ * twice), one that has started always runs to the end (the api request it
+ * serves is interrupted when the visitor leaves), and the access token it
+ * yields is reused until shortly before it expires rather than spending the
+ * grant on every call.
  */
 
 import { Clock, Context, Effect, Layer, Option, Redacted, Result, Schema, Semaphore } from "effect";
 import { HttpClient, HttpClientRequest } from "effect/http";
-import { HttpApiClient } from "effect/http-api";
+import { HttpApiClient, HttpApiError } from "effect/http-api";
 
 import type { SyncItemType } from "@tinyburg/tinytower-sdk/SyncItemType";
 
@@ -64,10 +66,35 @@ export class TowerUnavailable extends Schema.Error<TowerUnavailable, { readonly 
     _tag: Schema.tag("TowerUnavailable"),
     playerId: PlayerIdSchema,
     reason: Schema.String,
+    /** Whether tinyburg.app turned the call down itself, so it never reached Nimblebit. */
+    refused: Schema.Boolean,
 }) {}
+
+/**
+ * The answers tinyburg.app gives before it calls Nimblebit: the token or its
+ * scope was not accepted, or the tower is not linked. After any other failure
+ * (a `503`, a timeout, no answer at all) the call may still have gone through.
+ */
+const isRefusal = Schema.is(Schema.Union([HttpApiError.Unauthorized, HttpApiError.Forbidden, HttpApiError.NotFound]));
 
 /** How long before its stated expiry a held access token stops being reused. */
 const EXPIRY_MARGIN_MILLIS = 60_000;
+
+/**
+ * One lock per key, made the first time it is asked for. One process makes
+ * every exchange and every push (the cluster is a single runner), so locks
+ * held in memory are the whole of the coordination.
+ */
+const makeLocks = () => {
+    const locks = new Map<string, Semaphore.Semaphore>();
+    return (key: string): Semaphore.Semaphore => {
+        const existing = locks.get(key);
+        if (existing !== undefined) return existing;
+        const created = Semaphore.makeUnsafe(1);
+        locks.set(key, created);
+        return created;
+    };
+};
 
 /** An access token held between calls, tied to the grant it was minted from. */
 interface HeldToken {
@@ -83,16 +110,8 @@ export class TinyburgApi extends Context.Service<TinyburgApi>()("@tinyburg/treas
         const pacer = yield* NimblebitPacer;
         const httpClient = yield* HttpClient.HttpClient;
 
-        // One process holds every exchange (the cluster is a single runner),
-        // so an in-memory lock per trader is the whole of the coordination.
-        const locks = new Map<string, Semaphore.Semaphore>();
-        const lockFor = (tinyburgUserId: string): Semaphore.Semaphore => {
-            const existing = locks.get(tinyburgUserId);
-            if (existing !== undefined) return existing;
-            const created = Semaphore.makeUnsafe(1);
-            locks.set(tinyburgUserId, created);
-            return created;
-        };
+        const traderLock = makeLocks();
+        const towerLock = makeLocks();
         const held = new Map<string, HeldToken>();
 
         /**
@@ -218,8 +237,28 @@ export class TinyburgApi extends Context.Service<TinyburgApi>()("@tinyburg/treas
             return Redacted.value(token.accessToken);
         });
 
+        /**
+         * Waiting for the lock can be interrupted, the exchange cannot: cut
+         * off between spending the refresh token and storing its replacement,
+         * it would leave the spent one behind, and presenting that again makes
+         * the provider revoke the grant. The client's own timeout still bounds
+         * how long this takes.
+         */
         const accessTokenFor = (tinyburgUserId: string) =>
-            lockFor(tinyburgUserId).withPermits(1)(exchange(tinyburgUserId));
+            traderLock(tinyburgUserId).withPermits(1)(Effect.uninterruptible(exchange(tinyburgUserId)));
+
+        /**
+         * Runs a guarded push, from its version check to reading back the
+         * version it left, with no other trade's push to the same tower in
+         * between. A push goes out as the version after whatever is current,
+         * so it lands even over a save it was not made from: were two trades
+         * to check before either pushes, the second would undo the first and
+         * the same items would be handed over twice.
+         *
+         * Hold one tower at a time. Two trades between the same two towers
+         * could otherwise each hold one and wait for the other.
+         */
+        const oneAtATime = (playerId: PlayerId) => towerLock(playerId).withPermits(1);
 
         /**
          * `makeWith` rather than `make` so the `HttpClient` captured when
@@ -251,6 +290,7 @@ export class TinyburgApi extends Context.Service<TinyburgApi>()("@tinyburg/treas
             new TowerUnavailable({
                 playerId,
                 reason: `${what} failed: ${String(cause)}`,
+                refused: isRefusal(cause),
             });
 
         /**
@@ -342,7 +382,16 @@ export class TinyburgApi extends Context.Service<TinyburgApi>()("@tinyburg/treas
             );
         });
 
-        return { accessTokenFor, listAccounts, sendItem, pullSave, checkVersion, pushSnapshot, pushSave };
+        return {
+            accessTokenFor,
+            oneAtATime,
+            listAccounts,
+            sendItem,
+            pullSave,
+            checkVersion,
+            pushSnapshot,
+            pushSave,
+        };
     }),
 }) {
     static readonly Default = Layer.effect(TinyburgApi, TinyburgApi.make);
