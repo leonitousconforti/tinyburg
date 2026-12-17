@@ -37,16 +37,12 @@ peerDependencyRules:
     "@babel/core": "8"
     # @efffrida/* pins the effect it was built with, and has no release for 4.2 yet
     effect: "4"
-    # foldkit stops at 4.1
-    "@effect/platform-browser": "4"
 
 minimumReleaseAgeExclude:
   - "@yielded/*"
   - "@efffrida/*"
   - "@effect/*"
   - "effect"
-  - "@foldkit/*"
-  - "foldkit"
   - frida
 
 # effect and vitest: Frida's V8 runtime is built without ICU, so regexes using

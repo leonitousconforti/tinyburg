@@ -5,10 +5,10 @@
  *
  * A force layout is usually a running simulation. Here it is a pure function
  * from the graph to a set of coordinates, run to completion the moment the data
- * arrives, with the result kept in the model. The view is then an ordinary pure
- * render of fixed positions.
+ * arrives, with the result kept in the query cache. The view is then an ordinary
+ * pure render of fixed positions.
  *
- * That suits foldkit far better than a ticking simulation would: no
+ * That suits a pure view far better than a ticking simulation would: no
  * subscription, no frame loop to keep alive across route changes, and the same
  * input always produces the same picture, so a re-render never reshuffles a
  * graph the visitor was reading. Nothing here calls `Math.random`, for the same
@@ -32,10 +32,11 @@
  * view of the same data.
  */
 
+import type { Html } from "effect/ui/html";
+
 import { Schema as S } from "effect";
 
 import type { GraphEdge, GraphNode } from "../../shared/api.ts";
-import type { Html, HtmlBuilder } from "foldkit/html";
 
 import { GameId, gamePlayerKey } from "../../shared/games.ts";
 
@@ -112,8 +113,8 @@ interface Point {
 }
 
 /**
- * The laid-out graph is kept in the page model rather than recomputed on every
- * render, so these are schemas: the model is one.
+ * The laid-out graph is kept as a query result rather than recomputed on every
+ * render, so these are schemas: a query's result has one.
  *
  * @since 1.0.0
  * @category Models
@@ -373,115 +374,107 @@ const FRIEND_RADIUS = 5.5;
  * @category Views
  */
 export const forceGraphView = <M>(
-    h: HtmlBuilder<M>,
+    h: Html.H<M>,
     graph: GraphLayout,
     labels: {
         readonly nameOf: (game: GameId) => string;
         readonly description: string;
         readonly you: string;
     }
-): Html => {
+) => {
     const labelAll = graph.nodes.length <= LABEL_EVERY_NODE_UP_TO;
 
-    return h.svg(
-        [
-            h.ViewBox(`${graph.viewBox.x} ${graph.viewBox.y} ${graph.viewBox.width} ${graph.viewBox.height}`),
-            h.Class("h-auto w-full"),
-            h.Role("img"),
-            h.AriaLabel(labels.description),
-        ],
-        [
+    return h.svg
+        .class("h-auto w-full")
+        .attrs({
+            viewBox: `${graph.viewBox.x} ${graph.viewBox.y} ${graph.viewBox.width} ${graph.viewBox.height}`,
+            role: "img",
+            "aria-label": labels.description,
+        })
+        .children(
             // Edges first so the nodes sit on top of them.
             h.g(
-                [],
                 graph.edges.map((edge) =>
-                    h.line([
-                        h.X1(String(edge.x1)),
-                        h.Y1(String(edge.y1)),
-                        h.X2(String(edge.x2)),
-                        h.Y2(String(edge.y2)),
-                        h.Stroke(colorFor(edge.game)),
-                        h.StrokeWidth("2"),
-                        h.StrokeOpacity("0.35"),
-                        h.StrokeLinecap("round"),
-                    ])
+                    h.line.attrs({
+                        x1: String(edge.x1),
+                        y1: String(edge.y1),
+                        x2: String(edge.x2),
+                        y2: String(edge.y2),
+                        stroke: colorFor(edge.game),
+                        "stroke-width": "2",
+                        "stroke-opacity": "0.35",
+                        "stroke-linecap": "round",
+                    })
                 )
             ),
 
             // The visitor's own towers get an outer ring as well as a bigger
             // mark, so they are findable without relying on size alone.
             h.g(
-                [],
                 graph.nodes
                     .filter((node) => node.mine)
                     .map((node) =>
-                        h.circle([
-                            h.Cx(String(node.x)),
-                            h.Cy(String(node.y)),
-                            h.R(String(OWN_RADIUS + 4)),
-                            h.Fill("none"),
-                            h.Stroke("#1a3a5c"),
-                            h.StrokeWidth("2"),
-                            h.StrokeOpacity("0.75"),
-                        ])
+                        h.circle.attrs({
+                            cx: String(node.x),
+                            cy: String(node.y),
+                            r: String(OWN_RADIUS + 4),
+                            fill: "none",
+                            stroke: "#1a3a5c",
+                            "stroke-width": "2",
+                            "stroke-opacity": "0.75",
+                        })
                     )
             ),
 
             h.g(
-                [],
                 graph.nodes.map((node) =>
-                    h.circle([
-                        h.Cx(String(node.x)),
-                        h.Cy(String(node.y)),
-                        h.R(String(node.mine ? OWN_RADIUS : FRIEND_RADIUS)),
-                        h.Fill(colorFor(node.game)),
+                    h.circle.attrs({
+                        cx: String(node.x),
+                        cy: String(node.y),
+                        r: String(node.mine ? OWN_RADIUS : FRIEND_RADIUS),
+                        fill: colorFor(node.game),
                         // A 2px surface ring keeps touching marks legible.
-                        h.Stroke("#ffffff"),
-                        h.StrokeWidth("2"),
-                    ])
+                        stroke: "#ffffff",
+                        "stroke-width": "2",
+                    })
                 )
             ),
 
             h.g(
-                [],
                 graph.nodes
                     .filter((node) => node.mine || labelAll)
                     .map((node) =>
-                        h.text(
-                            [
-                                h.X(String(node.x)),
-                                h.Y(String(node.y + (node.mine ? OWN_RADIUS + 17 : FRIEND_RADIUS + 14))),
-                                h.TextAnchor("middle"),
+                        h.svgText
+                            .class("font-mono")
+                            .attrs({
+                                x: String(node.x),
+                                y: String(node.y + (node.mine ? OWN_RADIUS + 17 : FRIEND_RADIUS + 14)),
+                                "text-anchor": "middle",
                                 // Text wears text tokens, never the mark's colour.
-                                h.Fill(node.mine ? "#1a3a5c" : "#52514e"),
-                                h.FontSize(node.mine ? "13" : "12"),
-                                h.Class("font-mono"),
-                            ],
-                            [node.mine ? `${node.playerId} (${labels.you})` : node.playerId]
-                        )
+                                fill: node.mine ? "#1a3a5c" : "#52514e",
+                                "font-size": node.mine ? "13" : "12",
+                            })
+                            .children(node.mine ? `${node.playerId} (${labels.you})` : node.playerId)
                     )
             ),
 
             // The direct label per cluster: what makes the picture readable
             // without matching swatches to a legend.
             h.g(
-                [],
                 graph.clusters.map((cluster) =>
-                    h.text(
-                        [
-                            h.X(String(cluster.x)),
-                            h.Y(String(Math.max(cluster.y, 14))),
-                            h.TextAnchor("middle"),
-                            h.Fill("#2c3e50"),
-                            h.FontSize("12"),
-                            h.Class("font-pixel"),
-                        ],
-                        [labels.nameOf(cluster.game)]
-                    )
+                    h.svgText
+                        .class("font-pixel")
+                        .attrs({
+                            x: String(cluster.x),
+                            y: String(Math.max(cluster.y, 14)),
+                            "text-anchor": "middle",
+                            fill: "#2c3e50",
+                            "font-size": "12",
+                        })
+                        .children(labels.nameOf(cluster.game))
                 )
-            ),
-        ]
-    );
+            )
+        );
 };
 
 /**
@@ -491,23 +484,15 @@ export const forceGraphView = <M>(
  * @since 1.0.0
  * @category Views
  */
-export const forceGraphLegend = <M>(
-    h: HtmlBuilder<M>,
-    games: ReadonlyArray<GameId>,
-    nameOf: (game: GameId) => string
-): Html =>
-    h.div(
-        [h.Class("flex flex-wrap items-center gap-4")],
+export const forceGraphLegend = <M>(h: Html.H<M>, games: ReadonlyArray<GameId>, nameOf: (game: GameId) => string) =>
+    h.div.class("flex flex-wrap items-center gap-4").children(
         games.map((game) =>
-            h.span(
-                [h.Class("flex items-center gap-2")],
-                [
-                    h.svg(
-                        [h.ViewBox("0 0 12 12"), h.Class("h-3 w-3"), h.AriaHidden(true)],
-                        [h.circle([h.Cx("6"), h.Cy("6"), h.R("5"), h.Fill(colorFor(game))])]
-                    ),
-                    h.span([h.Class("font-mono text-base text-gray-600")], [nameOf(game)]),
-                ]
+            h.span.class("flex items-center gap-2").children(
+                h.svg
+                    .class("h-3 w-3")
+                    .attrs({ viewBox: "0 0 12 12", "aria-hidden": "true" })
+                    .children(h.circle.attrs({ cx: "6", cy: "6", r: "5", fill: colorFor(game) })),
+                h.span.class("font-mono text-base text-gray-600").children(nameOf(game))
             )
         )
     );

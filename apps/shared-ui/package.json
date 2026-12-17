@@ -2,7 +2,7 @@
     "name": "@tinyburg/shared-ui",
     "version": "0.0.0",
     "private": true,
-    "description": "Shared foldkit components and theme for tinyburg apps",
+    "description": "Shared Effect UI components and theme for tinyburg apps",
     "homepage": "https://github.com/leonitousconforti/tinyburg",
     "license": "GPL-3.0-only",
     "author": "Leo Conforti <leo@leoconforti.us> (https://leoconforti.us)",
@@ -12,7 +12,6 @@
     ],
     "exports": {
         "./package.json": "./package.json",
-        ".": "./src/index.ts",
         "./theme.css": "./src/theme.css",
         "./*": "./src/*.ts"
     },
@@ -25,21 +24,9 @@
         "@fontsource/vt323": "5.3.0"
     },
     "devDependencies": {
-        "@effect/platform-browser": "4.2.1",
-        "effect": "4.2.1",
-        "foldkit": "0.170.0"
+        "effect": "4.2.1"
     },
     "peerDependencies": {
-        "@effect/platform-browser": "4.2.1",
-        "effect": "4.2.1",
-        "foldkit": "0.170.0"
-    },
-    "peerDependenciesMeta": {
-        "@effect/platform-browser": {
-            "optional": true
-        },
-        "foldkit": {
-            "optional": true
-        }
+        "effect": "4.2.1"
     }
 }

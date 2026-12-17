@@ -6,7 +6,8 @@
  * @since 1.0.0
  */
 
-import type { Html, HtmlBuilder } from "foldkit/html";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 /**
  * The card every section of every page sits in.
@@ -59,18 +60,15 @@ export const smallButton =
  * @since 1.0.0
  * @category Views
  */
-export const banner = <M>(h: HtmlBuilder<M>, tone: "notice" | "problem", text: string): Html =>
-    h.p(
-        [
-            h.Role(tone === "notice" ? "status" : "alert"),
-            h.Class(
-                tone === "notice"
-                    ? "font-mono border-sky-blue bg-sky-light/40 text-sky-dark rounded-lg border-2 px-4 py-3 text-lg"
-                    : "font-mono rounded-lg border-2 border-red-300 bg-red-50 px-4 py-3 text-lg text-red-700"
-            ),
-        ],
-        [text]
-    );
+export const banner = <M>(h: Html.H<M>, tone: "notice" | "problem", text: string) =>
+    h.p
+        .class(
+            tone === "notice"
+                ? "font-mono border-sky-blue bg-sky-light/40 text-sky-dark rounded-lg border-2 px-4 py-3 text-lg"
+                : "font-mono rounded-lg border-2 border-red-300 bg-red-50 px-4 py-3 text-lg text-red-700"
+        )
+        .attr("role", tone === "notice" ? "status" : "alert")
+        .children(text);
 
 /**
  * The absolute top-left pill used on app pages.
@@ -83,16 +81,13 @@ export const banner = <M>(h: HtmlBuilder<M>, tone: "notice" | "problem", text: s
  * @since 1.0.0
  * @category Views
  */
-export const appBackLink = <M>(h: HtmlBuilder<M>, href: string, label: string): Html =>
-    h.a(
-        [
-            h.Href(href),
-            h.Class(
-                "back-link font-pixel bg-dark-blue/80 shadow-pixel hover:shadow-pixel-hover absolute top-8 left-8 rounded px-4 py-3 text-[0.7rem] text-white no-underline transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-            ),
-        ],
-        [label]
-    );
+export const appBackLink = <M>(h: Html.H<M>, href: string, label: string) =>
+    h.a
+        .class(
+            "back-link font-pixel bg-dark-blue/80 shadow-pixel hover:shadow-pixel-hover absolute top-8 left-8 rounded px-4 py-3 text-[0.7rem] text-white no-underline transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
+        )
+        .attr("href", href)
+        .children(label);
 
 /**
  * The fixed top-left pill used on article pages (about, privacy, terms, ...).
@@ -101,16 +96,13 @@ export const appBackLink = <M>(h: HtmlBuilder<M>, href: string, label: string): 
  * @since 1.0.0
  * @category Views
  */
-export const articleBackLink = <M>(h: HtmlBuilder<M>, href: string, label: string): Html =>
-    h.a(
-        [
-            h.Href(href),
-            h.Class(
-                "back-link bg-dark-blue/95 font-pixel shadow-pixel hover:shadow-pixel-hover fixed top-4 left-4 flex items-center gap-2 rounded-lg px-3 py-2 text-[0.5rem] text-white backdrop-blur-sm transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 sm:top-6 sm:left-6 sm:px-4 sm:py-2.5 sm:text-[0.6rem]"
-            ),
-        ],
-        [h.span([h.AriaHidden(true)], ["←"]), h.span([], [label])]
-    );
+export const articleBackLink = <M>(h: Html.H<M>, href: string, label: string) =>
+    h.a
+        .class(
+            "back-link bg-dark-blue/95 font-pixel shadow-pixel hover:shadow-pixel-hover fixed top-4 left-4 flex items-center gap-2 rounded-lg px-3 py-2 text-[0.5rem] text-white backdrop-blur-sm transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 sm:top-6 sm:left-6 sm:px-4 sm:py-2.5 sm:text-[0.6rem]"
+        )
+        .attr("href", href)
+        .children(h.span.attr("aria-hidden", "true").children("←"), h.span(label));
 
 /**
  * A bullet list item with the sky-dark dot marker.
@@ -118,14 +110,13 @@ export const articleBackLink = <M>(h: HtmlBuilder<M>, href: string, label: strin
  * @since 1.0.0
  * @category Views
  */
-export const bullet = <M>(h: HtmlBuilder<M>, children: ReadonlyArray<Html | string>): Html =>
-    h.li(
-        [h.Class("flex items-start gap-3 text-lg leading-relaxed sm:text-xl")],
-        [
-            h.span([h.Class("bg-sky-dark mt-2.5 size-1.5 shrink-0 rounded-full"), h.AriaHidden(true)], []),
-            h.span([], children),
-        ]
-    );
+export const bullet = <M, C extends View.Children<M>>(h: Html.H<M>, children: C) =>
+    h.li
+        .class("flex items-start gap-3 text-lg leading-relaxed sm:text-xl")
+        .children(
+            h.span.class("bg-sky-dark mt-2.5 size-1.5 shrink-0 rounded-full").attr("aria-hidden", "true"),
+            h.span.children(children)
+        );
 
 /**
  * Section heading inside an article card.
@@ -133,5 +124,5 @@ export const bullet = <M>(h: HtmlBuilder<M>, children: ReadonlyArray<Html | stri
  * @since 1.0.0
  * @category Views
  */
-export const articleHeading = <M>(h: HtmlBuilder<M>, text: string): Html =>
-    h.h2([h.Class("font-pixel text-dark-blue mb-4 text-[0.55rem] leading-relaxed sm:text-[0.7rem]")], [text]);
+export const articleHeading = <M>(h: Html.H<M>, text: string) =>
+    h.h2.class("font-pixel text-dark-blue mb-4 text-[0.55rem] leading-relaxed sm:text-[0.7rem]").children(text);
