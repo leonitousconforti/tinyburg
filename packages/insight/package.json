@@ -59,7 +59,7 @@
         "frida-il2cpp-bridge": "0.14.0"
     },
     "devDependencies": {
-        "@types/frida-gum": "19.13.0",
+        "@types/frida-gum": "19.15.0",
         "effect": "4.2.1"
     },
     "peerDependencies": {
