@@ -111,8 +111,9 @@ export const ConsentWorkflowLive = ConsentWorkflow.toLayer(
          * consent is withdrawn again rather than left standing for a player the
          * study never actually enrolled.
          */
-        yield* Activity.make({
+        const recorded = yield* Activity.make({
             name: "recordConsent",
+            success: Schema.Boolean,
             execute: Effect.orDie(
                 consents.grant({
                     id: payload.consentId,
@@ -126,6 +127,13 @@ export const ConsentWorkflowLive = ConsentWorkflow.toLayer(
                 Effect.ignore(consents.revoke({ id: payload.consentId, tinyburgUserId: payload.tinyburgUserId }))
             )
         );
+        if (!recorded) {
+            return yield* new ConsentRejected({
+                game: payload.game,
+                playerId: payload.playerId,
+                reason: "the requester signed out while joining",
+            });
+        }
 
         yield* Activity.make({
             name: "enrollCrawl",

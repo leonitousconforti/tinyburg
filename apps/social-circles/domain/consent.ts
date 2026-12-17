@@ -16,6 +16,18 @@ import { PlayerIdSchema } from "@tinyburg/nimblebit-sdk/NimblebitConfig";
 import { GameId } from "./games.ts";
 import { Consent, type PlayerId } from "./model.ts";
 
+/**
+ * Held until the transaction ends by whatever decides something from a user's
+ * consents and grant together: joining, and letting go of the grant. Without
+ * it each could look before the other writes, and both go ahead.
+ */
+export const lockUser = (sql: SqlClient.SqlClient, tinyburgUserId: string) =>
+    sql`SELECT pg_advisory_xact_lock(hashtext(${`user ${tinyburgUserId}`}))`;
+
+/** The same for one tower: joining with it, and erasing it. Taken after {@link lockUser} where both are. */
+export const lockTower = (sql: SqlClient.SqlClient, game: GameId, playerId: PlayerId) =>
+    sql`SELECT pg_advisory_xact_lock(hashtext(${`tower ${game} ${playerId}`}))`;
+
 export class ConsentRepository extends Context.Service<ConsentRepository>()(
     "@tinyburg/social-circles/domain/ConsentRepository",
     {
@@ -77,31 +89,47 @@ export class ConsentRepository extends Context.Service<ConsentRepository>()(
              * consent from any other account was given by a previous owner. It
              * ends here: the new owner could not withdraw it, and the previous
              * one's grant can no longer read the tower.
+             *
+             * Records nothing, and says so with `false`, when the user has no
+             * live grant: they signed out while joining, which deleted it, and
+             * without one the tower would take part and never be read.
              */
             const grant = (options: {
                 readonly id: string;
                 readonly tinyburgUserId: string;
                 readonly game: GameId;
                 readonly playerId: PlayerId;
-            }): Effect.Effect<void, SqlError.SqlError, never> =>
-                sql`
-                    UPDATE consents
-                    SET revoked_at = NOW()
-                    WHERE game = ${options.game}
-                      AND player_id = ${options.playerId}
-                      AND tinyburg_user_id <> ${options.tinyburgUserId}
-                      AND revoked_at IS NULL
-                `.pipe(
-                    Effect.andThen(sql`
-                        WITH ensured_player AS (
-                            INSERT INTO players (game, player_id) VALUES (${options.game}, ${options.playerId})
-                            ON CONFLICT (game, player_id) DO NOTHING
-                        )
-                        INSERT INTO consents (id, tinyburg_user_id, game, player_id)
-                        VALUES (${options.id}, ${options.tinyburgUserId}, ${options.game}, ${options.playerId})
-                        ON CONFLICT DO NOTHING
-                    `),
-                    Effect.asVoid
+            }): Effect.Effect<boolean, SqlError.SqlError, never> =>
+                sql.withTransaction(
+                    Effect.gen(function* () {
+                        yield* lockUser(sql, options.tinyburgUserId);
+                        yield* lockTower(sql, options.game, options.playerId);
+
+                        const live = yield* sql`
+                            SELECT 1 FROM tower_grants
+                            WHERE tinyburg_user_id = ${options.tinyburgUserId} AND invalidated_at IS NULL
+                        `;
+                        if (live.length === 0) return false;
+
+                        yield* sql`
+                            UPDATE consents
+                            SET revoked_at = NOW()
+                            WHERE game = ${options.game}
+                              AND player_id = ${options.playerId}
+                              AND tinyburg_user_id <> ${options.tinyburgUserId}
+                              AND revoked_at IS NULL
+                        `;
+                        yield* sql`
+                            WITH ensured_player AS (
+                                INSERT INTO players (game, player_id) VALUES (${options.game}, ${options.playerId})
+                                ON CONFLICT (game, player_id) DO NOTHING
+                            )
+                            INSERT INTO consents (id, tinyburg_user_id, game, player_id)
+                            VALUES (${options.id}, ${options.tinyburgUserId}, ${options.game}, ${options.playerId})
+                            ON CONFLICT DO NOTHING
+                        `;
+                        return true;
+                    })
                 );
 
             /**

@@ -14,6 +14,7 @@ import { SqlClient, SqlSchema } from "effect/sql";
 
 import { PlayerIdSchema } from "@tinyburg/nimblebit-sdk/NimblebitConfig";
 
+import { lockUser } from "./consent.ts";
 import { GameId } from "./games.ts";
 import { TowerGrant } from "./model.ts";
 
@@ -111,13 +112,7 @@ export class GrantsRepository extends Context.Service<GrantsRepository>()(
              * is taking part, and the dashboard, which lists their towers for as
              * long as they are signed in.
              */
-            const releaseUnused: (
-                tinyburgUserId: string
-            ) => Effect.Effect<
-                Option.Option<{ readonly refreshTokenCiphertext: string }>,
-                SqlError.SqlError | Schema.SchemaError,
-                never
-            > = SqlSchema.findOneOption({
+            const deleteUnused = SqlSchema.findOneOption({
                 Request: Schema.String.check(Schema.isUUID()),
                 Result: Schema.Struct({ refreshTokenCiphertext: Schema.String }),
                 execute: (tinyburgUserId) => sql`
@@ -136,6 +131,13 @@ export class GrantsRepository extends Context.Service<GrantsRepository>()(
                     RETURNING refresh_token_ciphertext
                 `,
             });
+            const releaseUnused = (
+                tinyburgUserId: string
+            ): Effect.Effect<
+                Option.Option<{ readonly refreshTokenCiphertext: string }>,
+                SqlError.SqlError | Schema.SchemaError,
+                never
+            > => sql.withTransaction(Effect.andThen(lockUser(sql, tinyburgUserId), deleteUnused(tinyburgUserId)));
 
             /**
              * The user who can act for a player, if the study still holds a

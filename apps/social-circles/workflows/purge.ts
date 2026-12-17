@@ -95,10 +95,12 @@ export const PurgeWorkflowLive = PurgeWorkflow.toLayer(
             execute: Effect.orDie(purge.countFootprint(payload.game, payload.playerId)),
         });
 
-        yield* Activity.make({
+        const erased = yield* Activity.make({
             name: "erasePlayer",
+            success: Schema.Boolean,
             execute: Effect.orDie(purge.erasePlayer(payload.game, payload.playerId)),
         });
+        const removed = erased ? footprint : { events: 0, edges: 0 };
 
         /**
          * The grant belongs to the person rather than to this tower: their other
@@ -129,12 +131,12 @@ export const PurgeWorkflowLive = PurgeWorkflow.toLayer(
                     playerId: payload.playerId,
                     tinyburgUserId: payload.tinyburgUserId,
                     requestedAt: DateTime.toDateUtc(payload.requestedAt),
-                    edgesRemoved: footprint.edges,
-                    eventsRemoved: footprint.events,
+                    edgesRemoved: removed.edges,
+                    eventsRemoved: removed.events,
                 })
             ),
         });
 
-        return { edgesRemoved: footprint.edges, eventsRemoved: footprint.events };
+        return { edgesRemoved: removed.edges, eventsRemoved: removed.events };
     })
 );

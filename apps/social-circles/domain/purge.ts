@@ -13,6 +13,7 @@ import { SqlClient, SqlSchema } from "effect/sql";
 
 import { PlayerIdSchema } from "@tinyburg/nimblebit-sdk/NimblebitConfig";
 
+import { lockTower } from "./consent.ts";
 import { GameId } from "./games.ts";
 import { type PlayerId, PurgeReceipt } from "./model.ts";
 
@@ -59,9 +60,24 @@ export class PurgeRepository extends Context.Service<PurgeRepository>()(
              * `consents` all cascade from `players`, so a single delete is
              * enough and cannot leave one table behind if the process dies
              * partway. Deleting an already-deleted player is a no-op.
+             *
+             * Leaves the player alone, and says so with `false`, when somebody
+             * takes part with this tower: a new owner may have joined since the
+             * previous one asked to leave. The lock is the one joining takes.
              */
-            const erasePlayer = (game: GameId, playerId: PlayerId): Effect.Effect<void, SqlError.SqlError, never> =>
-                sql`DELETE FROM players WHERE game = ${game} AND player_id = ${playerId}`.pipe(Effect.asVoid);
+            const erasePlayer = (game: GameId, playerId: PlayerId): Effect.Effect<boolean, SqlError.SqlError, never> =>
+                sql.withTransaction(
+                    Effect.gen(function* () {
+                        yield* lockTower(sql, game, playerId);
+                        const taken = yield* sql`
+                            SELECT 1 FROM consents
+                            WHERE game = ${game} AND player_id = ${playerId} AND revoked_at IS NULL
+                        `;
+                        if (taken.length > 0) return false;
+                        yield* sql`DELETE FROM players WHERE game = ${game} AND player_id = ${playerId}`;
+                        return true;
+                    })
+                );
 
             /**
              * Writes the proof of completion.

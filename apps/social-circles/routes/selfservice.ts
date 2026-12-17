@@ -74,7 +74,7 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
                             .linkedPlayers(session.sub)
                             .pipe(Effect.mapError(() => new HttpApiError.ServiceUnavailable()));
 
-                        const statuses = yield* graph.statusFor(linked).pipe(Effect.orDie);
+                        const statuses = yield* graph.statusFor(session.sub, linked).pipe(Effect.orDie);
 
                         return statuses.map((status) => ({
                             game: status.game,
@@ -176,7 +176,7 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
                         const friends = yield* graph
                             .mutualFriendsOf({ game: params.game, playerId: params.playerId })
                             .pipe(Effect.orDie);
-                        const [status] = yield* graph.statusFor([params]).pipe(Effect.orDie);
+                        const [status] = yield* graph.statusFor(session.sub, [params]).pipe(Effect.orDie);
 
                         return {
                             game: params.game,

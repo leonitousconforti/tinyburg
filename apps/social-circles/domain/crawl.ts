@@ -28,6 +28,8 @@ export class CrawlStateRepository extends Context.Service<CrawlStateRepository>(
 
             /**
              * Puts a newly consented player into the rotation, due immediately.
+             * A tower that moved to a new owner is already in it, and may have
+             * backed off for a day while nobody could read it.
              *
              * Everyone else in the game forgets the save they were last crawled
              * at, so their next crawl looks at their friends again even if they
@@ -37,7 +39,8 @@ export class CrawlStateRepository extends Context.Service<CrawlStateRepository>(
             const enroll = (game: GameId, playerId: PlayerId): Effect.Effect<void, SqlError.SqlError, never> =>
                 sql`
                     INSERT INTO crawl_state (game, player_id) VALUES (${game}, ${playerId})
-                    ON CONFLICT (game, player_id) DO NOTHING
+                    ON CONFLICT (game, player_id) DO UPDATE
+                    SET next_attempt_at = NOW(), consecutive_failures = 0, last_error = NULL
                 `.pipe(
                     Effect.andThen(sql`
                         UPDATE crawl_state

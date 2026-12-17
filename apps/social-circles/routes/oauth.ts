@@ -140,6 +140,19 @@ const expireSpentCookies = (response: HttpServerResponse.HttpServerResponse) =>
         );
     });
 
+/** Ends the session this browser holds, if any, and the grant with it unless it is still needed. */
+const endCurrentSession = Effect.gen(function* () {
+    const cookies = yield* CookiePolicy;
+    const request = yield* HttpServerRequest.HttpServerRequest;
+
+    const sessionToken = Option.fromNullishOr(request.cookies[cookies.name(SESSION_COOKIE_NAME)]);
+    if (Option.isNone(sessionToken)) return;
+
+    const tokenHash = yield* sha256(sessionToken.value);
+    const ended = yield* SessionsRepository.use((repo) => repo.revokeSessionByTokenHash(tokenHash));
+    if (Option.isSome(ended)) yield* TinyburgTowers.use((towers) => towers.releaseGrant(ended.value));
+}).pipe(Effect.ignore);
+
 const callback = (tinyburg: TinyburgClient["Service"]) =>
     Effect.gen(function* () {
         // Taken before anything else, so the id token is judged against when
@@ -253,6 +266,10 @@ const callback = (tinyburg: TinyburgClient["Service"]) =>
             return yield* failed("invalid_oauth_session");
         }
 
+        // The new cookie replaces the old one, so after this nothing could end
+        // the session it named, and its grant would be kept for it.
+        yield* endCurrentSession;
+
         /**
          * Only present when the study's registration at tinyburg.app includes
          * `offline_access`. Without one the visitor is signed in but the study
@@ -291,21 +308,7 @@ const callback = (tinyburg: TinyburgClient["Service"]) =>
  */
 const logout = Effect.gen(function* () {
     const cookies = yield* CookiePolicy;
-    const request = yield* HttpServerRequest.HttpServerRequest;
-
-    const sessionToken = Option.fromNullishOr(request.cookies[cookies.name(SESSION_COOKIE_NAME)]);
-    if (Option.isSome(sessionToken)) {
-        const tokenHash = yield* sha256(sessionToken.value);
-        yield* SessionsRepository.use((repo) => repo.revokeSessionByTokenHash(tokenHash)).pipe(
-            Effect.flatMap(
-                Option.match({
-                    onNone: () => Effect.void,
-                    onSome: (sub) => TinyburgTowers.use((towers) => towers.releaseGrant(sub)),
-                })
-            ),
-            Effect.ignore
-        );
-    }
+    yield* endCurrentSession;
 
     return yield* HttpServerResponse.expireCookie(HttpServerResponse.redirect("/"), cookies.name(SESSION_COOKIE_NAME), {
         httpOnly: true,
