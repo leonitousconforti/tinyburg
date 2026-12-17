@@ -125,9 +125,10 @@ const changedRoute = AppDef.update("ChangedRoute", ($, { route }) =>
     $.combine(($) => {
         const next = $.evolve({ route });
         // A link within a page only scrolls it. And when the gate is about to
-        // replace this route with login, login is the move to animate: a second
-        // transition started inside the first leaves the router waiting, so it
-        // would neither scroll to the top nor announce the page.
+        // replace this route with login, login is the move to animate: the router
+        // never settles a navigation made while a transition is starting
+        // (Effect-TS/effect#12023), so it would neither scroll to the top nor
+        // announce the page.
         return AppRoute.print(route) === AppRoute.print($.model.route) || isShutOut(route, $.queries.session)
             ? next
             : next.viewTransition([direction($.model.route, route)]);
