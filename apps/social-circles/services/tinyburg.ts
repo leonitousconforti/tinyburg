@@ -20,7 +20,7 @@ import * as OAuth from "@yielded/oauth/OAuth";
 import * as Oidc from "@yielded/oauth/Oidc";
 
 /** Where tinyburg sends the visitor back to after sign in, on the study's own origin. */
-export const redirectUri: Config.Config<string> = Config.String("TINYBURG_REDIRECT_URI").pipe(
+const redirectUri: Config.Config<string> = Config.String("TINYBURG_REDIRECT_URI").pipe(
     Config.withDefault("http://localhost:3002/auth/callback")
 );
 

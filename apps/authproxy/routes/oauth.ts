@@ -16,7 +16,7 @@ import { SessionsRepository } from "../domain/sessions.ts";
 import { register } from "../registration.ts";
 
 /** Where tinyburg sends the visitor back to after sign in, on the authproxy's own origin. */
-export const redirectUri: Config.Config<string> = Config.String("TINYBURG_OAUTH_REDIRECT_URI");
+const redirectUri: Config.Config<string> = Config.String("TINYBURG_OAUTH_REDIRECT_URI");
 
 const tinyburgConfig = Config.all({
     adminPassword: Config.Redacted("ADMIN_PASSWORD"),

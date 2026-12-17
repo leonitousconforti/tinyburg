@@ -27,14 +27,6 @@ export interface ResultModel extends StandalonePage.Notice {
 }
 
 /**
- * Renders one outcome to a complete HTML document.
- *
- * @since 1.0.0
- * @category Rendering
- */
-export const render = (model: ResultModel): Effect.Effect<string> => StandalonePage.renderNotice(model);
-
-/**
  * Answers one outcome.
  *
  * @since 1.0.0

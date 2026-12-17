@@ -10,7 +10,7 @@
         "@yielded/auth": "0.1.0-beta.47"
     },
     "devDependencies": {
-        "@effect/platform-node": "4.1.2",
+        "@effect/platform-node": "4.2.1",
         "@efffrida/frida-tools": "0.0.67",
         "@efffrida/gplayapi": "0.0.41",
         "@efffrida/il2cpp-bridge": "0.0.60",
@@ -19,7 +19,7 @@
         "@efffrida/rpc": "0.0.71",
         "@types/frida-gum": "19.15.0",
         "@types/node": "26.6.12",
-        "effect": "4.1.2",
+        "effect": "4.2.1",
         "redis": "6.3.1"
     }
 }
