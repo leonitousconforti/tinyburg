@@ -24,6 +24,7 @@ const bot = {
     id: 1,
     key: botKey,
     revoked: false,
+    revokedByAdmin: false,
     createdAt: "2026-01-01T12:00:00.000Z",
     lastUsedAt: "2026-01-02T12:00:00.000Z",
     scopes: ["tinytower:read"],
@@ -340,6 +341,62 @@ describe("revoking a key", () => {
             })
         )
     );
+});
+
+describe("a key an admin revoked", () => {
+    const revokedByAdmin = { revoked: true, revokedByAdmin: true };
+    const buttons = HtmlLocator.role("button").pipe(Locator.inside(row("my stats bot")));
+
+    it.effect("says so, and can only be copied", () =>
+        Effect.gen(function* () {
+            const play = yield* open;
+            yield* play
+                .expect(Locator.text("Revoked").pipe(Locator.inside(row("my stats bot"))))
+                .toHaveText("Revoked by an admin");
+            yield* play.expect(buttons).toHaveCount(1);
+            yield* play.expect(buttons).toHaveText("Copy");
+
+            // The owner's own revoke is still theirs to undo.
+            yield* play.expect(Locator.text("Revoked").pipe(Locator.inside(row("my site")))).toHaveText("Revoked");
+            for (const name of ["Rotate", "Re-enable", "Delete"]) {
+                yield* play.expect(inRow("my site", name)).toBeDisabled(false);
+            }
+        }).pipe(provideApp("/keys", keeping({ ...bot, ...revokedByAdmin }, { ...site, revoked: true })))
+    );
+
+    it.effect("counts towards as many as its owner may hold", () =>
+        Effect.gen(function* () {
+            const play = yield* open;
+            yield* play.expect(button("+ New key")).toBeDisabled();
+        }).pipe(provideApp("/keys", keeping(...[1, 2, 3, 4, 5].map((id) => ({ ...bot, ...revokedByAdmin, id })))))
+    );
+
+    const refused = {
+        Rotate: `POST /self/keys/${botKey}/rotate`,
+        "Re-enable": `PUT /self/keys/${botKey}/enable`,
+        Delete: `DELETE /self/keys/${botKey}`,
+    };
+    for (const [name, route] of Object.entries(refused)) {
+        it.effect(`shows up when "${name}" is refused because of it`, () => {
+            let held = { ...bot, revoked: true };
+            return Effect.gen(function* () {
+                const play = yield* open;
+                yield* play.expect(button(name)).toExist();
+                held = { ...bot, ...revokedByAdmin };
+                yield* play.click(button(name));
+                if (name === "Delete") yield* play.click("Really delete?");
+                yield* play.expect(alert).toHaveText("That didn't work. Please try again.");
+                yield* play.expect(Locator.text("Revoked")).toHaveText("Revoked by an admin");
+                yield* play.expect(buttons).toHaveCount(1);
+            }).pipe(
+                provideApp("/keys", {
+                    ...base,
+                    "GET /self/keys": () => Response.json([held]),
+                    [route]: () => Testing.failure(403, "Forbidden"),
+                })
+            );
+        });
+    }
 });
 
 describe("deleting a key", () => {

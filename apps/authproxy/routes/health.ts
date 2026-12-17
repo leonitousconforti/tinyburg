@@ -1,4 +1,4 @@
-import { Config, Duration, Effect, Layer } from "effect";
+import { Config, Duration, Effect, Exit, Layer } from "effect";
 import { HttpClient, HttpRouter, HttpServerResponse } from "effect/http";
 
 import { NimblebitAuth, NimblebitConfig } from "@tinyburg/nimblebit-sdk";
@@ -18,7 +18,9 @@ export const HealthCheckRoutesLive = Layer.unwrap(
             Effect.tapError(Effect.logError),
             Effect.tapDefect(Effect.logError),
             Effect.orDie,
-            Effect.cachedWithTTL(Duration.hours(1))
+            // A failure is kept only long enough that checking again and again
+            // does not call Nimblebit every time.
+            Effect.cachedWithTTL((exit) => (Exit.isSuccess(exit) ? Duration.hours(1) : Duration.minutes(1)))
         );
 
         return HttpRouter.add("GET", "/healthz", HealthCheck);
