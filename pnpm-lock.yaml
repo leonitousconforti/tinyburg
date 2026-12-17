@@ -388,8 +388,8 @@ importers:
         specifier: 0.1.0-beta.47
         version: 0.1.0-beta.47(patch_hash=db1de8c9952c6b3965c025f23956acfd8e1e5f8746b9aefd0e7ac4e823b89d5d)(effect@4.1.2(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       dfx:
-        specifier: 1.1.1
-        version: 1.1.1(effect@4.1.2(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 1.1.2
+        version: 1.1.2(effect@4.1.2(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       effect:
         specifier: 4.1.2
         version: 4.1.2(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)
@@ -2476,8 +2476,8 @@ packages:
     peerDependencies:
       typescript: ^5.4.4 || ^6.0.2
 
-  dfx@1.1.1:
-    resolution: {integrity: sha512-g22vKD6+WtOX6a6PoUjZoryJGp3Ut//ve6jjvEFQ8ONB0zNRkDGdf4IVitNmzZcW8G9Ewsr1FR47A98UWWbmIA==}
+  dfx@1.1.2:
+    resolution: {integrity: sha512-Wb9NxAVsh+Kf9AjlNs/wdU9T+nQnilEawXwovQ90Pwjmrz8/5BGIkLMDtdY83O+JDLojcf6Igbcsv7VK59exCw==}
     peerDependencies:
       effect: ^4.0.0
 
@@ -4967,7 +4967,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  dfx@1.1.1(effect@4.1.2(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)):
+  dfx@1.1.2(effect@4.1.2(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)):
     dependencies:
       discord-api-types: 0.38.58
       effect: 4.1.2(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)
