@@ -64,13 +64,6 @@ export class PurgeRepository extends Context.Service<PurgeRepository>()(
                 sql`DELETE FROM players WHERE game = ${game} AND player_id = ${playerId}`.pipe(Effect.asVoid);
 
             /**
-             * Drops the stored `towers` grant so no background job can act for
-             * this user again, even before the provider-side revocation lands.
-             */
-            const eraseGrant = (tinyburgUserId: string): Effect.Effect<void, SqlError.SqlError, never> =>
-                sql`DELETE FROM tower_grants WHERE tinyburg_user_id = ${tinyburgUserId}`.pipe(Effect.asVoid);
-
-            /**
              * Writes the proof of completion.
              *
              * Deliberately the last step: a receipt is a claim that everything
@@ -110,7 +103,6 @@ export class PurgeRepository extends Context.Service<PurgeRepository>()(
             return {
                 countFootprint,
                 erasePlayer,
-                eraseGrant,
                 writeReceipt,
                 receiptsFor,
             };

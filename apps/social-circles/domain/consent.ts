@@ -72,24 +72,40 @@ export class ConsentRepository extends Context.Service<ConsentRepository>()(
              *
              * Idempotent by way of the partial unique index on live consents, so
              * a workflow that replays this step does not stack duplicate grants.
+             *
+             * tinyburg.app links a tower to one account at a time, so a live
+             * consent from any other account was given by a previous owner. It
+             * ends here: the new owner could not withdraw it, and the previous
+             * one's grant can no longer read the tower.
              */
             const grant = (options: {
+                readonly id: string;
                 readonly tinyburgUserId: string;
                 readonly game: GameId;
                 readonly playerId: PlayerId;
             }): Effect.Effect<void, SqlError.SqlError, never> =>
                 sql`
-                    WITH ensured_player AS (
-                        INSERT INTO players (game, player_id) VALUES (${options.game}, ${options.playerId})
-                        ON CONFLICT (game, player_id) DO NOTHING
-                    )
-                    INSERT INTO consents (tinyburg_user_id, game, player_id)
-                    VALUES (${options.tinyburgUserId}, ${options.game}, ${options.playerId})
-                    ON CONFLICT DO NOTHING
-                `.pipe(Effect.asVoid);
+                    UPDATE consents
+                    SET revoked_at = NOW()
+                    WHERE game = ${options.game}
+                      AND player_id = ${options.playerId}
+                      AND tinyburg_user_id <> ${options.tinyburgUserId}
+                      AND revoked_at IS NULL
+                `.pipe(
+                    Effect.andThen(sql`
+                        WITH ensured_player AS (
+                            INSERT INTO players (game, player_id) VALUES (${options.game}, ${options.playerId})
+                            ON CONFLICT (game, player_id) DO NOTHING
+                        )
+                        INSERT INTO consents (id, tinyburg_user_id, game, player_id)
+                        VALUES (${options.id}, ${options.tinyburgUserId}, ${options.game}, ${options.playerId})
+                        ON CONFLICT DO NOTHING
+                    `),
+                    Effect.asVoid
+                );
 
             /**
-             * Withdraws consent.
+             * Withdraws one consent.
              *
              * Scoped to the granting user so a friend code alone cannot revoke
              * someone else's participation. This closes the hole in the old
@@ -100,16 +116,14 @@ export class ConsentRepository extends Context.Service<ConsentRepository>()(
              * workflow's job, and it wants the consent row intact while it runs.
              */
             const revoke = (options: {
+                readonly id: string;
                 readonly tinyburgUserId: string;
-                readonly game: GameId;
-                readonly playerId: PlayerId;
             }): Effect.Effect<boolean, SqlError.SqlError, never> =>
                 Effect.map(
                     sql`
                         UPDATE consents
                         SET revoked_at = NOW()
-                        WHERE game = ${options.game}
-                          AND player_id = ${options.playerId}
+                        WHERE id = ${options.id}
                           AND tinyburg_user_id = ${options.tinyburgUserId}
                           AND revoked_at IS NULL
                         RETURNING id

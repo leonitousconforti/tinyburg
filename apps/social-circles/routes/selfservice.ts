@@ -8,12 +8,12 @@
  * means a future caller cannot skip the check by taking a different route in.
  */
 
-import { DateTime, Effect, Layer, Option, Redacted } from "effect";
+import { DateTime, Effect, Layer, Option } from "effect";
 import { HttpEffect, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import { CookiePolicy, maybeCurrentSession } from "../cookies.ts";
-import { unseal } from "../crypto.ts";
+import { randomId } from "../crypto.ts";
 import { ConsentRepository } from "../domain/consent.ts";
 import { catalogForClient } from "../domain/games.ts";
 import { GraphRepository } from "../domain/graph.ts";
@@ -57,36 +57,6 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
         const graph = yield* GraphRepository;
         const towers = yield* TinyburgTowers;
 
-        /**
-         * The provider access token stashed at sign-in, if it is still good.
-         *
-         * This is what makes the dashboard usable before the provider supports
-         * refresh tokens. An expired or missing token is not an error the
-         * visitor can act on beyond signing in again, so it reads as
-         * ServiceUnavailable: the study cannot currently reach tinyburg.app on
-         * their behalf.
-         */
-        const liveAccessToken = Effect.fnUntraced(function* () {
-            const { session } = yield* CurrentSession;
-            const now = yield* DateTime.now;
-
-            const usable = Option.zipWith(
-                session.accessTokenCiphertext,
-                session.accessTokenExpiresAt,
-                (ciphertext, expiresAt) =>
-                    DateTime.isGreaterThan(expiresAt, now) ? Option.some(ciphertext) : Option.none<string>()
-            ).pipe(Option.flatten);
-
-            if (Option.isNone(usable)) {
-                return yield* new HttpApiError.ServiceUnavailable();
-            }
-
-            const token = yield* unseal(usable.value).pipe(
-                Effect.mapError(() => new HttpApiError.ServiceUnavailable())
-            );
-            return { sub: session.sub, accessToken: Redacted.value(token) };
-        });
-
         return (
             handlers
                 .handle("session", () => Effect.map(CurrentSession, ({ session }) => session))
@@ -98,10 +68,10 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
 
                 .handle("towers", () =>
                     Effect.gen(function* () {
-                        const { accessToken, sub } = yield* liveAccessToken();
+                        const { session } = yield* CurrentSession;
 
                         const linked = yield* towers
-                            .linkedPlayersWith({ tinyburgUserId: sub, accessToken })
+                            .linkedPlayers(session.sub)
                             .pipe(Effect.mapError(() => new HttpApiError.ServiceUnavailable()));
 
                         const statuses = yield* graph.statusFor(linked).pipe(Effect.orDie);
@@ -144,6 +114,7 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
                     Effect.gen(function* () {
                         const { session } = yield* CurrentSession;
                         return yield* ConsentWorkflow.execute({
+                            consentId: randomId(),
                             tinyburgUserId: session.sub,
                             game: params.game,
                             playerId: params.playerId,
@@ -165,18 +136,19 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
                         // mismatch removes nothing; checking here just turns that
                         // into an honest 404 instead of a receipt for no work.
                         const held = yield* consents.findForUser(session.sub).pipe(Effect.orDie);
-                        const owns = held.some(
+                        const withdrawn = held.find(
                             (consent) =>
                                 consent.game === params.game &&
                                 consent.playerId === params.playerId &&
                                 Option.isNone(consent.revokedAt)
                         );
-                        if (!owns) {
+                        if (withdrawn === undefined) {
                             return yield* new HttpApiError.NotFound();
                         }
 
                         const requestedAt = yield* DateTime.now;
                         return yield* PurgeWorkflow.execute({
+                            consentId: withdrawn.id,
                             tinyburgUserId: session.sub,
                             game: params.game,
                             playerId: params.playerId,
