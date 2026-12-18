@@ -974,7 +974,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 217,
                   "g": 38,
@@ -1492,7 +1492,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 122,
                   "g": 120,
@@ -1782,7 +1782,7 @@
             "glasses": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 2,
+              "success": 2,
             },
             "hairAccessory": {
               "_id": "Result",
@@ -1804,7 +1804,7 @@
             "tie": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 255,
                 "g": 255,
                 "r": 255,
@@ -2001,7 +2001,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 187,
                   "g": 160,
@@ -2095,12 +2095,12 @@
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 23,
                   "g": 114,
@@ -2186,7 +2186,7 @@
             "earrings": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 233,
                 "g": 119,
                 "r": 123,
@@ -2195,17 +2195,17 @@
             "glasses": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 6,
+              "success": 6,
             },
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 2,
+              "success": 2,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 120,
                   "g": 198,
@@ -2218,7 +2218,7 @@
             "tie": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 7,
                 "g": 63,
                 "r": 242,
@@ -2311,7 +2311,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 187,
                   "g": 160,
@@ -2509,12 +2509,12 @@
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 203,
                   "g": 50,
@@ -2613,7 +2613,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 187,
                   "g": 160,
@@ -2700,7 +2700,7 @@
             "earrings": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 7,
                 "g": 251,
                 "r": 4,
@@ -2719,7 +2719,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 107,
                   "g": 68,
@@ -2806,7 +2806,7 @@
             "earrings": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 7,
                 "g": 251,
                 "r": 4,
@@ -2825,7 +2825,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 107,
                   "g": 68,
@@ -3133,7 +3133,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 117,
                   "g": 190,
@@ -3239,7 +3239,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 187,
                   "g": 160,
@@ -3345,7 +3345,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 187,
                   "g": 160,
@@ -3766,7 +3766,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 34,
                   "g": 248,
@@ -3872,7 +3872,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 187,
                   "g": 160,
@@ -3959,7 +3959,7 @@
             "earrings": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 255,
                 "g": 117,
                 "r": 101,
@@ -3978,7 +3978,7 @@
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 85,
                   "g": 72,
@@ -4177,7 +4177,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 254,
               "g": 97,
               "r": 132,
@@ -4249,7 +4249,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 68,
                 "g": 214,
@@ -4315,7 +4315,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 12,
               "g": 83,
               "r": 72,
@@ -4334,7 +4334,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 96,
                 "g": 126,
@@ -4493,7 +4493,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -4752,7 +4752,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -4769,7 +4769,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 119,
               "g": 84,
               "r": 176,
@@ -4938,7 +4938,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 108,
               "g": 90,
               "r": 224,
@@ -5005,12 +5005,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 135,
                 "g": 212,
@@ -5174,7 +5174,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -5328,7 +5328,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 224,
               "g": 16,
               "r": 54,
@@ -5431,7 +5431,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 238,
                 "g": 189,
@@ -5612,7 +5612,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 129,
               "g": 226,
               "r": 92,
@@ -5679,7 +5679,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -5847,7 +5847,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -5864,7 +5864,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 249,
               "g": 212,
               "r": 164,
@@ -5936,7 +5936,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 53,
                 "g": 154,
@@ -6021,7 +6021,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 153,
                 "g": 168,
@@ -6118,7 +6118,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 149,
               "g": 61,
               "r": 157,
@@ -6274,7 +6274,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 93,
                 "g": 234,
@@ -6359,7 +6359,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 61,
                 "g": 19,
@@ -6612,7 +6612,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 60,
                 "g": 37,
@@ -6625,7 +6625,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 122,
               "g": 4,
               "r": 226,
@@ -6860,7 +6860,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -6939,7 +6939,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -7033,7 +7033,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 197,
                 "g": 137,
@@ -7118,7 +7118,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 22,
                 "g": 249,
@@ -7193,7 +7193,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 5,
+            "success": 5,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -7352,7 +7352,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 185,
               "g": 110,
               "r": 244,
@@ -7371,7 +7371,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 213,
                 "g": 175,
@@ -7437,7 +7437,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 12,
               "g": 187,
               "r": 20,
@@ -7689,7 +7689,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 135,
               "g": 85,
               "r": 244,
@@ -7773,7 +7773,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 85,
               "g": 112,
               "r": 104,
@@ -7888,7 +7888,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 250,
               "g": 17,
               "r": 36,
@@ -7960,7 +7960,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 70,
                 "g": 105,
@@ -8026,7 +8026,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 230,
               "g": 222,
               "r": 114,
@@ -8045,7 +8045,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 120,
                 "g": 89,
@@ -8195,7 +8195,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 154,
               "g": 206,
               "r": 142,
@@ -8214,7 +8214,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 157,
                 "g": 229,
@@ -8294,12 +8294,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 187,
                 "g": 64,
@@ -8312,7 +8312,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 165,
               "g": 44,
               "r": 1,
@@ -8365,7 +8365,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 161,
               "g": 193,
               "r": 119,
@@ -8542,7 +8542,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -8552,7 +8552,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 195,
                 "g": 69,
@@ -8627,7 +8627,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -8721,7 +8721,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 57,
                 "g": 19,
@@ -8806,7 +8806,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 118,
                 "g": 231,
@@ -8872,7 +8872,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 171,
               "g": 32,
               "r": 85,
@@ -8970,12 +8970,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 181,
                 "g": 36,
@@ -9228,7 +9228,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 233,
                 "g": 174,
@@ -9294,7 +9294,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 156,
               "g": 157,
               "r": 241,
@@ -9397,7 +9397,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 181,
                 "g": 44,
@@ -9482,7 +9482,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 214,
                 "g": 210,
@@ -9557,7 +9557,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -9735,7 +9735,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 55,
                 "g": 226,
@@ -9904,7 +9904,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 227,
                 "g": 148,
@@ -10063,7 +10063,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 7,
+            "success": 7,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -10315,12 +10315,12 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -10493,7 +10493,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 67,
                 "g": 180,
@@ -10830,7 +10830,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 125,
                 "g": 201,
@@ -10915,7 +10915,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 129,
                 "g": 170,
@@ -10981,7 +10981,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 231,
               "g": 159,
               "r": 236,
@@ -11000,7 +11000,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 63,
                 "g": 49,
@@ -11066,7 +11066,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 136,
               "g": 199,
               "r": 150,
@@ -11253,7 +11253,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 202,
                 "g": 44,
@@ -11328,7 +11328,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -11412,7 +11412,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -11422,7 +11422,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 200,
                 "g": 124,
@@ -11507,7 +11507,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 223,
                 "g": 68,
@@ -11573,7 +11573,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 243,
               "g": 26,
               "r": 153,
@@ -11582,7 +11582,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -11671,7 +11671,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -11760,7 +11760,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 91,
                 "g": 174,
@@ -11929,7 +11929,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 255,
                 "g": 216,
@@ -12098,7 +12098,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 135,
                 "g": 184,
@@ -12195,7 +12195,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 161,
               "g": 108,
               "r": 247,
@@ -12248,7 +12248,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 239,
               "g": 171,
               "r": 62,
@@ -12257,7 +12257,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 7,
+            "success": 7,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -12584,7 +12584,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 211,
               "g": 99,
               "r": 70,
@@ -12766,7 +12766,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -12845,12 +12845,12 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -12920,7 +12920,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 130,
               "g": 134,
               "r": 197,
@@ -12939,7 +12939,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 122,
                 "g": 33,
@@ -13103,7 +13103,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -13173,7 +13173,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 20,
               "g": 183,
               "r": 64,
@@ -13192,7 +13192,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 211,
                 "g": 244,
@@ -13267,7 +13267,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -13277,7 +13277,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 161,
                 "g": 112,
@@ -13290,7 +13290,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 33,
               "g": 62,
               "r": 245,
@@ -13436,12 +13436,12 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 5,
+            "success": 5,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -13458,7 +13458,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 65,
               "g": 46,
               "r": 35,
@@ -13530,7 +13530,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 207,
                 "g": 166,
@@ -13610,7 +13610,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -13932,7 +13932,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 219,
               "g": 225,
               "r": 136,
@@ -14047,7 +14047,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 181,
               "g": 53,
               "r": 212,
@@ -14203,7 +14203,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 14,
                 "g": 150,
@@ -14216,7 +14216,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 188,
               "g": 162,
               "r": 117,
@@ -14278,12 +14278,12 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -14372,7 +14372,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 107,
                 "g": 137,
@@ -14452,12 +14452,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 151,
                 "g": 236,
@@ -14470,7 +14470,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 199,
               "g": 149,
               "r": 76,
@@ -14532,7 +14532,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -14607,7 +14607,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 207,
               "g": 190,
               "r": 37,
@@ -14775,7 +14775,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 11,
               "g": 129,
               "r": 58,
@@ -14873,7 +14873,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -14890,7 +14890,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 195,
               "g": 246,
               "r": 3,
@@ -15027,7 +15027,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 185,
               "g": 192,
               "r": 5,
@@ -15120,7 +15120,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -15214,7 +15214,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 221,
                 "g": 112,
@@ -15299,7 +15299,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 30,
                 "g": 144,
@@ -15384,7 +15384,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 75,
                 "g": 150,
@@ -15397,7 +15397,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 213,
               "g": 150,
               "r": 79,
@@ -15469,7 +15469,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 16,
                 "g": 80,
@@ -15628,7 +15628,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -15638,7 +15638,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 122,
                 "g": 117,
@@ -15788,7 +15788,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 26,
               "g": 187,
               "r": 164,
@@ -15975,7 +15975,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 27,
                 "g": 168,
@@ -16055,12 +16055,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 153,
                 "g": 49,
@@ -16073,7 +16073,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 110,
               "g": 230,
               "r": 30,
@@ -16140,7 +16140,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -16210,7 +16210,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 81,
               "g": 230,
               "r": 255,
@@ -16229,7 +16229,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 234,
                 "g": 6,
@@ -16315,7 +16315,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 11,
                 "g": 145,
@@ -16328,7 +16328,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 192,
               "g": 79,
               "r": 199,
@@ -16381,7 +16381,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 106,
               "g": 193,
               "r": 105,
@@ -16400,7 +16400,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 30,
                 "g": 111,
@@ -16564,7 +16564,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -16648,7 +16648,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -16718,7 +16718,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 93,
               "g": 238,
               "r": 66,
@@ -16811,7 +16811,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -16821,7 +16821,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 225,
                 "g": 58,
@@ -16901,12 +16901,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 213,
                 "g": 13,
@@ -16919,7 +16919,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 197,
               "g": 181,
               "r": 188,
@@ -16991,7 +16991,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 26,
                 "g": 130,
@@ -17160,7 +17160,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 223,
                 "g": 206,
@@ -17235,7 +17235,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 7,
+            "success": 7,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -17487,7 +17487,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -17497,7 +17497,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 21,
                 "g": 148,
@@ -17594,7 +17594,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 98,
               "g": 208,
               "r": 210,
@@ -17918,7 +17918,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 7,
                 "g": 183,
@@ -17998,12 +17998,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 214,
                 "g": 98,
@@ -18078,7 +18078,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -18162,12 +18162,12 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -18256,7 +18256,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 87,
                 "g": 178,
@@ -18269,7 +18269,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 40,
               "g": 157,
               "r": 103,
@@ -18341,7 +18341,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 3,
                 "g": 165,
@@ -18505,7 +18505,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -18522,7 +18522,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 230,
               "g": 155,
               "r": 128,
@@ -18594,7 +18594,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 45,
                 "g": 90,
@@ -18744,7 +18744,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 147,
               "g": 137,
               "r": 252,
@@ -18847,7 +18847,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 87,
                 "g": 87,
@@ -19011,7 +19011,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -19174,7 +19174,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -19184,7 +19184,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 180,
                 "g": 42,
@@ -19264,7 +19264,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -19281,7 +19281,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 176,
               "g": 191,
               "r": 120,
@@ -19437,7 +19437,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 178,
                 "g": 86,
@@ -19522,7 +19522,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 50,
                 "g": 156,
@@ -19607,7 +19607,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 104,
                 "g": 209,
@@ -19692,7 +19692,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 147,
                 "g": 96,
@@ -19758,7 +19758,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 187,
               "g": 3,
               "r": 108,
@@ -19945,7 +19945,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 76,
                 "g": 89,
@@ -20025,7 +20025,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -20431,7 +20431,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 100,
               "g": 96,
               "r": 244,
@@ -20450,7 +20450,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 5,
                 "g": 52,
@@ -20609,7 +20609,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -20684,7 +20684,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 245,
               "g": 44,
               "r": 197,
@@ -20782,7 +20782,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -21051,7 +21051,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 51,
               "g": 215,
               "r": 149,
@@ -21207,7 +21207,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 19,
                 "g": 104,
@@ -21220,7 +21220,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 157,
               "g": 131,
               "r": 174,
@@ -21282,7 +21282,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -21450,7 +21450,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -21525,7 +21525,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 137,
               "g": 251,
               "r": 179,
@@ -21534,7 +21534,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 5,
+            "success": 5,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -21959,12 +21959,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 192,
                 "g": 200,
@@ -22044,7 +22044,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -22123,7 +22123,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -22133,7 +22133,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 101,
                 "g": 25,
@@ -22283,7 +22283,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 202,
               "g": 102,
               "r": 159,
@@ -22376,7 +22376,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -22549,7 +22549,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -22638,7 +22638,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 53,
                 "g": 231,
@@ -22735,7 +22735,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 72,
               "g": 245,
               "r": 239,
@@ -22807,7 +22807,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 227,
                 "g": 183,
@@ -22892,7 +22892,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 213,
                 "g": 8,
@@ -23042,7 +23042,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 236,
               "g": 60,
               "r": 114,
@@ -23126,7 +23126,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 186,
               "g": 85,
               "r": 183,
@@ -23219,7 +23219,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -23229,7 +23229,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 138,
                 "g": 28,
@@ -23304,7 +23304,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -23314,7 +23314,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 0,
                 "g": 6,
@@ -23562,7 +23562,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -23651,7 +23651,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 237,
                 "g": 74,
@@ -23736,7 +23736,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 86,
                 "g": 243,
@@ -23811,17 +23811,17 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 155,
                 "g": 36,
@@ -23901,12 +23901,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 233,
                 "g": 73,
@@ -23991,7 +23991,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 59,
                 "g": 205,
@@ -24172,7 +24172,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 163,
               "g": 38,
               "r": 187,
@@ -24244,7 +24244,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 202,
                 "g": 247,
@@ -24329,7 +24329,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 178,
                 "g": 37,
@@ -24594,7 +24594,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 91,
               "g": 129,
               "r": 241,
@@ -24647,7 +24647,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 168,
               "g": 139,
               "r": 143,
@@ -24666,7 +24666,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 241,
                 "g": 176,
@@ -24751,7 +24751,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 69,
                 "g": 56,
@@ -24920,7 +24920,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 52,
                 "g": 208,
@@ -25070,7 +25070,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 10,
               "g": 192,
               "r": 104,
@@ -25163,7 +25163,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -25252,12 +25252,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 1,
                 "g": 128,
@@ -25491,7 +25491,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 232,
               "g": 168,
               "r": 158,
@@ -25500,7 +25500,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -25673,7 +25673,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -25752,7 +25752,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -25920,7 +25920,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -25930,7 +25930,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 238,
                 "g": 113,
@@ -26005,7 +26005,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 5,
+            "success": 5,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -26099,7 +26099,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 5,
                 "g": 120,
@@ -26179,7 +26179,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -26352,7 +26352,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 6,
                 "g": 81,
@@ -26521,7 +26521,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 186,
                 "g": 210,
@@ -26596,7 +26596,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -26606,7 +26606,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 247,
                 "g": 229,
@@ -26756,7 +26756,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 129,
               "g": 250,
               "r": 143,
@@ -26849,12 +26849,12 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -26933,7 +26933,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -27027,7 +27027,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 212,
                 "g": 153,
@@ -27107,12 +27107,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 1,
                 "g": 69,
@@ -27281,7 +27281,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 68,
                 "g": 137,
@@ -27524,7 +27524,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -27534,7 +27534,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 238,
                 "g": 7,
@@ -27547,7 +27547,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 68,
               "g": 170,
               "r": 179,
@@ -27799,7 +27799,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 183,
               "g": 69,
               "r": 160,
@@ -27852,7 +27852,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 164,
               "g": 178,
               "r": 12,
@@ -27861,7 +27861,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -27871,7 +27871,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 142,
                 "g": 213,
@@ -27951,7 +27951,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -28292,7 +28292,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 12,
                 "g": 134,
@@ -28377,7 +28377,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 112,
                 "g": 8,
@@ -28704,7 +28704,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -28714,7 +28714,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 161,
                 "g": 49,
@@ -28962,7 +28962,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -29046,7 +29046,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -29063,7 +29063,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 216,
               "g": 211,
               "r": 224,
@@ -29125,7 +29125,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 5,
+            "success": 5,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -29214,12 +29214,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 250,
                 "g": 4,
@@ -29232,7 +29232,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 165,
               "g": 207,
               "r": 43,
@@ -29388,7 +29388,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 110,
                 "g": 51,
@@ -29473,7 +29473,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 141,
                 "g": 49,
@@ -29553,7 +29553,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -29716,7 +29716,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -29726,7 +29726,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 251,
                 "g": 212,
@@ -29801,7 +29801,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -29885,7 +29885,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -29895,7 +29895,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 214,
                 "g": 153,
@@ -29961,7 +29961,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 235,
               "g": 176,
               "r": 208,
@@ -29980,7 +29980,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 204,
                 "g": 249,
@@ -30144,7 +30144,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -30317,7 +30317,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 4,
                 "g": 119,
@@ -30551,7 +30551,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 152,
               "g": 240,
               "r": 119,
@@ -30644,7 +30644,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -30822,7 +30822,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 173,
                 "g": 130,
@@ -30919,7 +30919,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 28,
               "g": 39,
               "r": 58,
@@ -31075,7 +31075,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 213,
                 "g": 200,
@@ -31141,7 +31141,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 218,
               "g": 72,
               "r": 207,
@@ -31150,7 +31150,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -31160,7 +31160,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 106,
                 "g": 72,
@@ -31235,7 +31235,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -31413,7 +31413,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 209,
                 "g": 214,
@@ -31582,7 +31582,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 141,
                 "g": 237,
@@ -31751,7 +31751,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 153,
                 "g": 108,
@@ -31831,7 +31831,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -31920,7 +31920,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 114,
                 "g": 135,
@@ -32070,7 +32070,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 140,
               "g": 117,
               "r": 179,
@@ -32173,7 +32173,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 3,
                 "g": 220,
@@ -32248,7 +32248,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -32491,7 +32491,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 20,
               "g": 140,
               "r": 79,
@@ -32510,7 +32510,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 143,
                 "g": 108,
@@ -32828,7 +32828,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 131,
               "g": 180,
               "r": 178,
@@ -32837,7 +32837,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 7,
+            "success": 7,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -32921,7 +32921,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -33027,7 +33027,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 158,
               "g": 85,
               "r": 86,
@@ -33089,7 +33089,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 5,
+            "success": 5,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -33178,7 +33178,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -33267,7 +33267,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 69,
                 "g": 180,
@@ -33436,7 +33436,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 44,
                 "g": 196,
@@ -33931,7 +33931,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -34519,12 +34519,12 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -34781,7 +34781,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 19,
                 "g": 24,
@@ -34861,12 +34861,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 8,
                 "g": 130,
@@ -35035,7 +35035,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 180,
                 "g": 226,
@@ -35283,7 +35283,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -35300,7 +35300,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 153,
               "g": 57,
               "r": 132,
@@ -35384,7 +35384,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 161,
               "g": 121,
               "r": 223,
@@ -35451,12 +35451,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 130,
                 "g": 255,
@@ -35469,7 +35469,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 84,
               "g": 249,
               "r": 148,
@@ -35541,7 +35541,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 219,
                 "g": 244,
@@ -35616,7 +35616,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -36046,7 +36046,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 57,
                 "g": 164,
@@ -36059,7 +36059,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 166,
               "g": 222,
               "r": 114,
@@ -36112,7 +36112,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 1,
               "g": 51,
               "r": 130,
@@ -36289,7 +36289,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -36299,7 +36299,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 43,
                 "g": 197,
@@ -36374,7 +36374,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -36552,7 +36552,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 179,
                 "g": 81,
@@ -36721,7 +36721,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 166,
                 "g": 245,
@@ -36880,7 +36880,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -36955,7 +36955,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 232,
               "g": 156,
               "r": 217,
@@ -36964,7 +36964,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -37142,7 +37142,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 153,
                 "g": 147,
@@ -37306,7 +37306,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -37390,7 +37390,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -37479,7 +37479,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 0,
                 "g": 221,
@@ -37559,12 +37559,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 8,
                 "g": 94,
@@ -37807,7 +37807,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -37985,7 +37985,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 56,
                 "g": 39,
@@ -38154,7 +38154,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 92,
                 "g": 100,
@@ -38323,7 +38323,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 58,
                 "g": 66,
@@ -38482,7 +38482,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -38576,7 +38576,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 33,
                 "g": 111,
@@ -38642,7 +38642,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 191,
               "g": 31,
               "r": 229,
@@ -38661,7 +38661,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 76,
                 "g": 156,
@@ -38727,7 +38727,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 97,
               "g": 205,
               "r": 45,
@@ -38746,7 +38746,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 176,
                 "g": 195,
@@ -38910,12 +38910,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 168,
                 "g": 84,
@@ -39252,7 +39252,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 89,
                 "g": 108,
@@ -39327,7 +39327,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -39411,7 +39411,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 7,
+            "success": 7,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -39673,7 +39673,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 142,
                 "g": 158,
@@ -39753,7 +39753,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -39916,7 +39916,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -40010,7 +40010,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 136,
                 "g": 60,
@@ -40179,7 +40179,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 27,
                 "g": 16,
@@ -40245,7 +40245,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 251,
               "g": 162,
               "r": 27,
@@ -40600,7 +40600,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 35,
                 "g": 192,
@@ -40613,7 +40613,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 18,
               "g": 91,
               "r": 146,
@@ -40685,7 +40685,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 27,
                 "g": 84,
@@ -40938,7 +40938,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 92,
                 "g": 98,
@@ -41191,7 +41191,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 52,
                 "g": 119,
@@ -41276,7 +41276,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 145,
                 "g": 160,
@@ -41356,7 +41356,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -41435,7 +41435,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -41524,7 +41524,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -41608,7 +41608,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -41625,7 +41625,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 78,
               "g": 80,
               "r": 116,
@@ -41771,7 +41771,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -41949,7 +41949,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 65,
                 "g": 222,
@@ -42046,7 +42046,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 221,
               "g": 150,
               "r": 33,
@@ -42113,12 +42113,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 98,
                 "g": 136,
@@ -42184,7 +42184,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 214,
               "g": 211,
               "r": 91,
@@ -42268,7 +42268,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 207,
               "g": 108,
               "r": 171,
@@ -42366,7 +42366,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -42445,7 +42445,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 4,
+            "success": 4,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -42520,7 +42520,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 51,
               "g": 233,
               "r": 215,
@@ -42539,7 +42539,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 239,
                 "g": 27,
@@ -42792,7 +42792,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 234,
                 "g": 228,
@@ -43026,7 +43026,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 210,
               "g": 8,
               "r": 25,
@@ -43213,7 +43213,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 135,
                 "g": 18,
@@ -43226,7 +43226,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 112,
               "g": 214,
               "r": 34,
@@ -43298,7 +43298,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 187,
                 "g": 160,
@@ -43379,7 +43379,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -43468,7 +43468,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 31,
                 "g": 237,
@@ -43548,7 +43548,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -43632,7 +43632,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -43716,7 +43716,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -43786,7 +43786,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 67,
               "g": 129,
               "r": 101,
@@ -43884,7 +43884,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -43968,12 +43968,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 104,
                 "g": 152,
@@ -44039,7 +44039,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 194,
               "g": 69,
               "r": 106,
@@ -44048,7 +44048,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -44132,7 +44132,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -44142,7 +44142,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 204,
                 "g": 175,
@@ -44301,7 +44301,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 5,
+            "success": 5,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -44311,7 +44311,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 111,
                 "g": 1,
@@ -44391,12 +44391,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 23,
                 "g": 132,
@@ -44556,17 +44556,17 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 143,
                 "g": 18,
@@ -44800,7 +44800,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 155,
               "g": 116,
               "r": 118,
@@ -44819,7 +44819,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 87,
                 "g": 192,
@@ -44904,7 +44904,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 167,
                 "g": 92,
@@ -45241,7 +45241,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 28,
                 "g": 128,
@@ -45326,7 +45326,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 36,
                 "g": 54,
@@ -45476,7 +45476,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 81,
               "g": 230,
               "r": 255,
@@ -45495,7 +45495,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 234,
                 "g": 6,
@@ -45665,7 +45665,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 145,
                 "g": 141,
@@ -45750,7 +45750,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 217,
                 "g": 25,
@@ -45847,7 +45847,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 69,
               "g": 101,
               "r": 62,
@@ -45914,12 +45914,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 62,
                 "g": 227,
@@ -45985,7 +45985,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 162,
               "g": 4,
               "r": 222,
@@ -46167,7 +46167,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -46424,7 +46424,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 34,
                 "g": 162,
@@ -46521,7 +46521,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 45,
               "g": 223,
               "r": 252,
@@ -46677,7 +46677,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 207,
                 "g": 130,
@@ -46757,7 +46757,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -46846,7 +46846,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 4,
                 "g": 240,
@@ -46926,7 +46926,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -47010,7 +47010,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -47173,7 +47173,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -47248,7 +47248,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 167,
               "g": 9,
               "r": 36,
@@ -47519,7 +47519,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 231,
                 "g": 165,
@@ -47532,7 +47532,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 144,
               "g": 252,
               "r": 89,
@@ -47595,7 +47595,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 6,
+            "success": 6,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -47605,7 +47605,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 36,
                 "g": 75,
@@ -47680,12 +47680,12 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -47702,7 +47702,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 15,
               "g": 121,
               "r": 44,
@@ -47923,7 +47923,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 37,
               "g": 61,
               "r": 99,
@@ -47942,7 +47942,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 171,
                 "g": 224,
@@ -48017,7 +48017,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -48111,7 +48111,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 15,
                 "g": 228,
@@ -48270,7 +48270,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -48438,7 +48438,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 5,
+            "success": 5,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -48448,7 +48448,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 32,
                 "g": 193,
@@ -48682,7 +48682,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 59,
               "g": 251,
               "r": 102,
@@ -48953,7 +48953,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 137,
                 "g": 163,
@@ -49103,7 +49103,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 28,
               "g": 79,
               "r": 131,
@@ -49196,12 +49196,12 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -49290,7 +49290,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 206,
                 "g": 244,
@@ -49540,7 +49540,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -49630,7 +49630,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 231,
                 "g": 165,
@@ -49643,7 +49643,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 144,
               "g": 252,
               "r": 89,
@@ -49706,7 +49706,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -49865,7 +49865,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 56,
               "g": 144,
               "r": 230,
@@ -49874,7 +49874,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 3,
+            "success": 3,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -49884,7 +49884,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 182,
                 "g": 39,
@@ -50043,7 +50043,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 7,
+            "success": 7,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -50053,7 +50053,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 211,
                 "g": 104,
@@ -50133,12 +50133,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 37,
                 "g": 251,
@@ -50213,7 +50213,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -50223,7 +50223,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 186,
                 "g": 191,
@@ -50488,7 +50488,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 160,
               "g": 197,
               "r": 15,
@@ -50793,7 +50793,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 206,
               "g": 114,
               "r": 239,
@@ -50812,7 +50812,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 182,
                 "g": 90,
@@ -51150,7 +51150,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 235,
                 "g": 45,
@@ -51300,7 +51300,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 220,
               "g": 109,
               "r": 229,
@@ -51403,7 +51403,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 55,
                 "g": 94,
@@ -51488,7 +51488,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 170,
                 "g": 175,
@@ -51573,7 +51573,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 34,
                 "g": 248,
@@ -51654,7 +51654,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -51738,7 +51738,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -51817,7 +51817,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -51827,7 +51827,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 252,
                 "g": 254,
@@ -51907,7 +51907,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -51924,7 +51924,7 @@
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 164,
               "g": 212,
               "r": 119,
@@ -51991,7 +51991,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -52080,7 +52080,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 99,
                 "g": 145,
@@ -52323,7 +52323,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -52333,7 +52333,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 255,
                 "g": 169,
@@ -52408,7 +52408,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 5,
+            "success": 5,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -52497,7 +52497,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -52586,7 +52586,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 215,
                 "g": 200,
@@ -53091,7 +53091,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 210,
                 "g": 255,
@@ -53157,7 +53157,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 87,
               "g": 23,
               "r": 253,
@@ -53176,7 +53176,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 13,
                 "g": 231,
@@ -53261,7 +53261,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 210,
                 "g": 170,
@@ -53341,7 +53341,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -53430,7 +53430,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 174,
                 "g": 134,
@@ -53505,17 +53505,17 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 119,
                 "g": 19,
@@ -53600,7 +53600,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 180,
                 "g": 51,
@@ -53759,7 +53759,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -53848,7 +53848,7 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -53918,7 +53918,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 65,
               "g": 194,
               "r": 45,
@@ -53927,7 +53927,7 @@
           "glasses": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 8,
+            "success": 8,
           },
           "hairAccessory": {
             "_id": "Result",
@@ -54086,7 +54086,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 190,
               "g": 146,
               "r": 166,
@@ -54274,7 +54274,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 31,
                 "g": 235,
@@ -54340,7 +54340,7 @@
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 86,
               "g": 222,
               "r": 175,
@@ -54528,7 +54528,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 10,
                 "g": 15,
@@ -54697,7 +54697,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 168,
                 "g": 178,
@@ -54777,12 +54777,12 @@
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 153,
                 "g": 118,
@@ -54951,7 +54951,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 9,
                 "g": 146,
@@ -55120,7 +55120,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 200,
                 "g": 34,
@@ -55205,7 +55205,7 @@
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 124,
                 "g": 21,
@@ -55663,7 +55663,7 @@
         "hat": {
           "_id": "Result",
           "_tag": "Success",
-          "value": {
+          "success": {
             "color": {
               "b": 217,
               "g": 38,
