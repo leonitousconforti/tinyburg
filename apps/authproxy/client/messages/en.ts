@@ -22,6 +22,7 @@ export const en: Messages = {
         reEnable: "Re-enable",
         revoke: "Revoke",
         revokedBadge: "Revoked",
+        revokedByAdminBadge: "Revoked by an admin",
     },
     home: {
         title: "Tinyburg Authproxy",
@@ -32,7 +33,7 @@ export const en: Messages = {
         howItWorksIntro:
             "The proxy signs your requests before forwarding them to Nimblebit, so you never touch salts or hashes. Authenticate with an API key as a bearer token:",
         howItWorksScopes:
-            "A key carries scopes, one per endpoint family, and its own rate limit. Sign in with your Tinyburg account to provision read-only keys yourself, see the keys you hold, and rotate any that leak.",
+            "A key carries scopes, one per endpoint family, and a rate limit. Sign in with your Tinyburg account to provision read-only keys yourself, see the keys you hold, and rotate any that leak.",
         sdkHeading: "Use the SDK",
         sdkIntroBefore: "This proxy serves the same endpoint definitions that ",
         sdkIntroAfter:
@@ -42,7 +43,7 @@ export const en: Messages = {
         testKeysHeading: "Public test keys",
         testKeysIntro: "Two shared keys exist for kicking the tires. They are rate limited by IP address:",
         testKeysOutro:
-            "Personal keys are rate limited per key instead, and start at 10 requests a minute. Need write scopes or a higher limit? Reach out on Discord.",
+            "Personal keys are rate limited by account instead: to start with, all of yours share 10 requests a minute. Need write scopes or a higher limit? Reach out on Discord.",
         footerBefore: "Part of ",
         footerAfter: " — not affiliated with Nimblebit.",
     },
@@ -63,7 +64,8 @@ export const en: Messages = {
         headingFor: (name) => `${name}'s API keys`,
         signOut: "Sign out",
         sectionHeading: "Your API Keys",
-        sectionIntro: "Rotate any key you may have leaked, and delete the ones you no longer use.",
+        sectionIntro:
+            "Rotate any key you may have leaked, and delete the ones you no longer use. Keys with the same limit share it.",
         loading: "Loading your keys...",
         loadFailed: "We couldn't load your keys. Please try again.",
         emptyState: "No keys yet. Create one and start calling the proxy.",

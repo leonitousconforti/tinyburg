@@ -25,6 +25,7 @@ export const de: Messages = {
         reEnable: "Reaktivieren",
         revoke: "Widerrufen",
         revokedBadge: "Widerrufen",
+        revokedByAdminBadge: "Von einem Admin widerrufen",
     },
     home: {
         title: "Tinyburg Authproxy",
@@ -35,7 +36,7 @@ export const de: Messages = {
         howItWorksIntro:
             "Der Proxy signiert Ihre Anfragen, bevor er sie an Nimblebit weiterleitet; Sie kommen also nie mit Salts oder Hashes in Berührung. Authentifizieren Sie sich mit einem API-Schlüssel als Bearer-Token:",
         howItWorksScopes:
-            "Ein Schlüssel trägt Scopes, einen je Endpunkt-Familie, und ein eigenes Rate-Limit. Melden Sie sich mit Ihrem Tinyburg-Konto an, um sich selbst Nur-Lese-Schlüssel auszustellen, Ihre Schlüssel einzusehen und geleakte zu rotieren.",
+            "Ein Schlüssel trägt Scopes, einen je Endpunkt-Familie, und ein Rate-Limit. Melden Sie sich mit Ihrem Tinyburg-Konto an, um sich selbst Nur-Lese-Schlüssel auszustellen, Ihre Schlüssel einzusehen und geleakte zu rotieren.",
         sdkHeading: "Das SDK verwenden",
         sdkIntroBefore: "Dieser Proxy nutzt dieselben Endpunkt-Definitionen, aus denen ",
         sdkIntroAfter:
@@ -46,7 +47,7 @@ export const de: Messages = {
         testKeysHeading: "Öffentliche Testschlüssel",
         testKeysIntro: "Zwei geteilte Schlüssel stehen zum Ausprobieren bereit. Sie sind pro IP-Adresse ratenbegrenzt:",
         testKeysOutro:
-            "Persönliche Schlüssel sind stattdessen pro Schlüssel ratenbegrenzt und starten mit 10 Anfragen pro Minute. Sie brauchen Schreib-Scopes oder ein höheres Limit? Melden Sie sich auf Discord.",
+            "Persönliche Schlüssel sind stattdessen pro Konto ratenbegrenzt: Anfangs teilen sich alle Ihre Schlüssel 10 Anfragen pro Minute. Sie brauchen Schreib-Scopes oder ein höheres Limit? Melden Sie sich auf Discord.",
         footerBefore: "Teil von ",
         footerAfter: ", nicht mit Nimblebit verbunden.",
     },
@@ -68,7 +69,7 @@ export const de: Messages = {
         signOut: "Abmelden",
         sectionHeading: "Ihre API-Schlüssel",
         sectionIntro:
-            "Rotieren Sie jeden Schlüssel, der geleakt sein könnte, und löschen Sie die, die Sie nicht mehr verwenden.",
+            "Rotieren Sie jeden Schlüssel, der geleakt sein könnte, und löschen Sie die, die Sie nicht mehr verwenden. Schlüssel mit demselben Limit teilen es sich.",
         loading: "Ihre Schlüssel werden geladen...",
         loadFailed: "Ihre Schlüssel konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
         emptyState: "Noch keine Schlüssel. Erstellen Sie einen und rufen Sie den Proxy auf.",

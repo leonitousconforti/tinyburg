@@ -27,6 +27,7 @@ export interface SharedMessages {
     readonly reEnable: string;
     readonly revoke: string;
     readonly revokedBadge: string;
+    readonly revokedByAdminBadge: string;
 }
 
 export interface HomeMessages {

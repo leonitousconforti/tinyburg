@@ -25,6 +25,7 @@ export const fr: Messages = {
         reEnable: "Réactiver",
         revoke: "Révoquer",
         revokedBadge: "Révoquée",
+        revokedByAdminBadge: "Révoquée par un admin",
     },
     home: {
         title: "Tinyburg Authproxy",
@@ -35,7 +36,7 @@ export const fr: Messages = {
         howItWorksIntro:
             "Le proxy signe tes requêtes avant de les transmettre à Nimblebit : tu ne touches jamais aux salts ni aux hashes. Authentifie-toi avec une clé d'API comme jeton bearer :",
         howItWorksScopes:
-            "Une clé porte des scopes, un par famille d'endpoints, et sa propre limite de débit. Connecte-toi avec ton compte Tinyburg pour créer toi-même des clés en lecture seule, voir les clés que tu détiens et régénérer celles qui fuient.",
+            "Une clé porte des scopes, un par famille d'endpoints, et une limite de débit. Connecte-toi avec ton compte Tinyburg pour créer toi-même des clés en lecture seule, voir les clés que tu détiens et régénérer celles qui fuient.",
         sdkHeading: "Utiliser le SDK",
         sdkIntroBefore: "Ce proxy sert les mêmes définitions d'endpoints que celles à partir desquelles ",
         sdkIntroAfter:
@@ -46,7 +47,7 @@ export const fr: Messages = {
         testKeysHeading: "Clés de test publiques",
         testKeysIntro: "Deux clés partagées existent pour essayer. Elles sont limitées en débit par adresse IP :",
         testKeysOutro:
-            "Les clés personnelles sont limitées en débit par clé et démarrent à 10 requêtes par minute. Besoin de scopes en écriture ou d'une limite plus haute ? Passe nous voir sur Discord.",
+            "Les clés personnelles sont limitées en débit par compte : au départ, toutes les tiennes se partagent 10 requêtes par minute. Besoin de scopes en écriture ou d'une limite plus haute ? Passe nous voir sur Discord.",
         footerBefore: "Fait partie de ",
         footerAfter: ", sans affiliation avec Nimblebit.",
     },
@@ -68,7 +69,8 @@ export const fr: Messages = {
         headingFor: (name) => `Clés d'API de ${name}`,
         signOut: "Se déconnecter",
         sectionHeading: "Tes clés d'API",
-        sectionIntro: "Régénère toute clé qui aurait pu fuiter et supprime celles que tu n'utilises plus.",
+        sectionIntro:
+            "Régénère toute clé qui aurait pu fuiter et supprime celles que tu n'utilises plus. Les clés qui ont la même limite se la partagent.",
         loading: "Chargement de tes clés...",
         loadFailed: "Nous n'avons pas pu charger tes clés. Réessaie.",
         emptyState: "Pas encore de clé. Crées-en une et commence à appeler le proxy.",

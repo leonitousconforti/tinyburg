@@ -1,7 +1,6 @@
 import { DateTime, Duration, Effect, Layer, Option } from "effect";
 import { HttpEffect, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
-import { Model } from "effect/schema";
 
 import { CookiePolicy, maybeCurrentSession } from "../cookies.ts";
 import { ApiKey, Repository } from "../domain/model.ts";
@@ -83,6 +82,15 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
     Effect.fnUntraced(function* (handlers) {
         const repo = yield* Repository;
 
+        /** Why a change found no key to make it to: an admin revoked the key, or the owner holds no such key. */
+        const refuse = (owned: { readonly key: string; readonly ownerSub: string }) =>
+            repo.findForOwner(owned).pipe(
+                Effect.orDie,
+                Effect.flatMap((found) =>
+                    Effect.fail(Option.isSome(found) ? new HttpApiError.Forbidden() : new HttpApiError.NotFound())
+                )
+            );
+
         return handlers
             .handle("session", () => Effect.map(CurrentSession, ({ session }) => session))
             .handle("listKeys", () =>
@@ -104,11 +112,6 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
                         return yield* new HttpApiError.BadRequest();
                     }
 
-                    const { count } = yield* repo.countForOwner(session.sub).pipe(Effect.orDie);
-                    if (count >= MAX_KEYS_PER_USER) {
-                        return yield* new HttpApiError.BadRequest();
-                    }
-
                     const newApiKey = yield* ApiKey.insert
                         .makeEffect({
                             scopes,
@@ -119,18 +122,24 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
                         })
                         .pipe(Effect.orDie);
 
-                    return yield* repo.insert(newApiKey).pipe(Effect.orDie);
+                    const created = yield* repo
+                        .insertForOwner(session.sub, MAX_KEYS_PER_USER, newApiKey)
+                        .pipe(Effect.orDie);
+
+                    return yield* Option.match(created, {
+                        onNone: () => new HttpApiError.BadRequest(),
+                        onSome: Effect.succeed,
+                    });
                 })
             )
             .handle("rotateKey", ({ params }) =>
                 Effect.gen(function* () {
                     const { session } = yield* CurrentSession;
-                    const rotated = yield* repo
-                        .rotateForOwner({ key: params.key, ownerSub: session.sub })
-                        .pipe(Effect.orDie);
+                    const owned = { key: params.key, ownerSub: session.sub };
+                    const rotated = yield* repo.rotateForOwner(owned).pipe(Effect.orDie);
 
                     return yield* Option.match(rotated, {
-                        onNone: () => new HttpApiError.NotFound(),
+                        onNone: () => refuse(owned),
                         onSome: Effect.succeed,
                     });
                 })
@@ -151,12 +160,11 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
             .handle("enableKey", ({ params }) =>
                 Effect.gen(function* () {
                     const { session } = yield* CurrentSession;
-                    const updated = yield* repo
-                        .setRevokedForOwner({ key: params.key, ownerSub: session.sub, revoked: false })
-                        .pipe(Effect.orDie);
+                    const owned = { key: params.key, ownerSub: session.sub };
+                    const updated = yield* repo.setRevokedForOwner({ ...owned, revoked: false }).pipe(Effect.orDie);
 
                     return yield* Option.match(updated, {
-                        onNone: () => new HttpApiError.NotFound(),
+                        onNone: () => refuse(owned),
                         onSome: Effect.succeed,
                     });
                 })
@@ -164,12 +172,11 @@ const SelfServiceGroupLive = HttpApiBuilder.group(
             .handle("deleteKey", ({ params }) =>
                 Effect.gen(function* () {
                     const { session } = yield* CurrentSession;
-                    const deleted = yield* repo
-                        .deleteForOwner({ key: params.key, ownerSub: session.sub })
-                        .pipe(Effect.orDie);
+                    const owned = { key: params.key, ownerSub: session.sub };
+                    const deleted = yield* repo.deleteForOwner(owned).pipe(Effect.orDie);
 
                     if (Option.isNone(deleted)) {
-                        return yield* new HttpApiError.NotFound();
+                        return yield* refuse(owned);
                     }
                 })
             );
@@ -182,62 +189,34 @@ const AdminGroupLive = HttpApiBuilder.group(
     Effect.fnUntraced(function* (handlers) {
         const repo = yield* Repository;
 
-        const findApiKey = (key: string) =>
-            repo.findById(key).pipe(
-                Effect.catchNoSuchElement,
-                Effect.orDie,
-                Effect.flatMap(
-                    Option.match({
-                        onNone: () => Effect.fail(new HttpApiError.NotFound()),
-                        onSome: Effect.succeed,
-                    })
-                )
-            );
+        const orNotFound = Effect.flatMap(
+            Option.match({
+                onNone: () => Effect.fail(new HttpApiError.NotFound()),
+                onSome: (apiKey: ApiKey) => Effect.succeed(apiKey),
+            })
+        );
 
-        const applyUpdate = (
-            apiKey: ApiKey,
-            changes: Partial<{
-                readonly scopes: ReadonlySet<string>;
-                readonly revoked: boolean;
-                readonly rateLimitLimit: number;
-                readonly rateLimitWindow: Duration.Duration;
-            }>
-        ) =>
-            ApiKey.update
-                .makeEffect({
-                    key: apiKey.key,
-                    description: apiKey.description,
-                    ownerSub: apiKey.ownerSub,
-                    lastUsedAt: Model.Override(apiKey.lastUsedAt),
-                    scopes: changes.scopes ?? apiKey.scopes,
-                    revoked: changes.revoked ?? apiKey.revoked,
-                    rateLimitLimit: changes.rateLimitLimit ?? apiKey.rateLimitLimit,
-                    rateLimitWindow: changes.rateLimitWindow ?? apiKey.rateLimitWindow,
-                })
-                .pipe(Effect.flatMap(repo.update), Effect.orDie);
+        const change = (key: string, changes: Parameters<typeof repo.changeByKey>[0]["changes"]) =>
+            repo.changeByKey({ key, changes }).pipe(Effect.orDie, orNotFound);
 
         return handlers
             .handle("listKeys", () => repo.listAll().pipe(Effect.orDie))
-            .handle("scopes", ({ params, payload }) =>
-                Effect.flatMap(findApiKey(params.key), (apiKey) =>
-                    applyUpdate(apiKey, { scopes: new Set(payload.scopes) })
-                )
-            )
+            .handle("scopes", ({ params, payload }) => change(params.key, { scopes: new Set(payload.scopes) }))
             .handle("rateLimit", ({ params, payload }) =>
-                Effect.flatMap(findApiKey(params.key), (apiKey) =>
-                    applyUpdate(apiKey, { rateLimitLimit: payload.limit, rateLimitWindow: payload.window })
-                )
+                change(params.key, { rateLimitLimit: payload.limit, rateLimitWindow: payload.window })
             )
-            .handle("revoke", ({ params }) =>
-                Effect.flatMap(findApiKey(params.key), (apiKey) => applyUpdate(apiKey, { revoked: true }))
-            )
-            .handle("enable", ({ params }) =>
-                Effect.flatMap(findApiKey(params.key), (apiKey) => applyUpdate(apiKey, { revoked: false }))
-            )
+            .handle("revoke", ({ params }) => change(params.key, { revoked: true, revokedByAdmin: true }))
+            .handle("enable", ({ params }) => change(params.key, { revoked: false, revokedByAdmin: false }))
             .handle("deleteKey", ({ params }) =>
-                Effect.flatMap(findApiKey(params.key), (apiKey) =>
-                    repo.delete(apiKey.key).pipe(Effect.orDie, Effect.asVoid)
-                )
+                repo
+                    .findById(params.key)
+                    .pipe(
+                        Effect.catchNoSuchElement,
+                        Effect.orDie,
+                        orNotFound,
+                        Effect.andThen(repo.delete(params.key).pipe(Effect.orDie)),
+                        Effect.asVoid
+                    )
             );
     })
 );

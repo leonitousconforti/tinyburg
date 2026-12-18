@@ -6,7 +6,7 @@ import { SqlError } from "effect/sql";
 
 import * as OAuthScope from "@yielded/auth/OAuthScope";
 
-import { ApiKey, ApiKeyValue, type CurrentApiKey, Repository } from "../domain/model.ts";
+import { type ApiKey, ApiKeyValue, type CurrentApiKey, Repository } from "../domain/model.ts";
 
 export class Authorization extends HttpApiMiddleware.Service<
     Authorization,
@@ -41,6 +41,22 @@ const isSatisfied = (requirement: OAuthScope.Requirement, held: ReadonlySet<stri
         (requirement.anyOf === undefined || requirement.anyOf.some(holds))
     );
 };
+
+/**
+ * What a key's calls are counted under. An owner's keys share a count, because
+ * rotating a key, or deleting it and creating another, would otherwise start a
+ * new one. The limit is part of it, so a key an admin gave a different limit
+ * counts apart from the rest. So does a revoked key: its calls are refused
+ * anyway, and whoever else has it could use up the count of its owner.
+ */
+const countedUnder = (apiKey: ApiKey): string =>
+    apiKey.ownerSub.pipe(
+        Option.filter(() => !apiKey.revoked),
+        Option.match({
+            onSome: (sub) => `${sub}:${apiKey.rateLimitLimit}:${Duration.toMillis(apiKey.rateLimitWindow)}`,
+            onNone: () => apiKey.key,
+        })
+    );
 
 /** A 500 says nothing to the caller, so the reason has to land in the log. */
 const internalError = (error: unknown) =>
@@ -120,9 +136,9 @@ const make = (options: { readonly unscoped?: OAuthScope.Requirement }) =>
                             onExceeded: "fail",
                             algorithm: "fixed-window",
                             key: maybeApiKey.pipe(
-                                Option.map((apiKey) => apiKey.key),
-                                Option.filter((key) => key !== seededNoneApiKey),
-                                Option.filter((key) => key !== seededReadonlyApiKey),
+                                Option.filter((apiKey) => apiKey.key !== seededNoneApiKey),
+                                Option.filter((apiKey) => apiKey.key !== seededReadonlyApiKey),
+                                Option.map(countedUnder),
                                 Option.orElse(() => doConnectingIp),
                                 Option.getOrElse(() => "unknown")
                             ),
@@ -162,19 +178,7 @@ const make = (options: { readonly unscoped?: OAuthScope.Requirement }) =>
                                 Duration.minutes(1)
                             )
                         ) {
-                            const updatedApiKey = yield* ApiKey.update
-                                .makeEffect({
-                                    key: maybeApiKey.value.key,
-                                    scopes: maybeApiKey.value.scopes,
-                                    revoked: maybeApiKey.value.revoked,
-                                    description: maybeApiKey.value.description,
-                                    ownerSub: maybeApiKey.value.ownerSub,
-                                    rateLimitLimit: maybeApiKey.value.rateLimitLimit,
-                                    rateLimitWindow: maybeApiKey.value.rateLimitWindow,
-                                })
-                                .pipe(Effect.mapError((issue) => new Schema.SchemaError(issue)));
-
-                            yield* repo.updateVoid(updatedApiKey);
+                            yield* repo.touchLastUsedAt(maybeApiKey.value.key);
                         }
 
                         return yield* next;
