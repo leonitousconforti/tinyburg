@@ -1,57 +1,48 @@
-import type { Html, HtmlBuilder } from "foldkit/html";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { articleBackLink, articleHeading, bullet } from "../ui/chrome.ts";
 import { discordServerLink } from "./privacy.ts";
 
-const para = <M>(h: HtmlBuilder<M>, className: string, children: ReadonlyArray<Html | string>): Html =>
-    h.p([h.Class(className)], children);
+const para = <M>(h: Html.H<M>, className: string, children: View.Children<M, never>) =>
+    h.p.class(className).children(children);
 
 const section = <M>(
-    h: HtmlBuilder<M>,
+    h: Html.H<M>,
     position: "first" | "middle" | "last",
     title: string,
-    children: ReadonlyArray<Html | string>
-): Html =>
-    h.section(
-        [h.Class(position === "first" ? "pb-6 sm:pb-8" : position === "last" ? "pt-6 sm:pt-8" : "py-6 sm:py-8")],
-        [articleHeading(h, title), ...children]
-    );
+    children: View.Children<M, never>
+) =>
+    h.section
+        .class(position === "first" ? "pb-6 sm:pb-8" : position === "last" ? "pt-6 sm:pt-8" : "py-6 sm:py-8")
+        .children(articleHeading(h, title), children);
 
-const bullets = <M>(h: HtmlBuilder<M>, className: string, items: ReadonlyArray<ReadonlyArray<Html | string>>): Html =>
-    h.ul(
-        [h.Class(className)],
-        items.map((item) => bullet(h, item))
-    );
+const bullets = <M>(h: Html.H<M>, className: string, items: ReadonlyArray<View.Children<M, never>>) =>
+    h.ul.class(className).children(items.map((item) => bullet(h, item)));
 
-export const termsView = <M>(h: HtmlBuilder<M>): Html =>
-    h.div(
-        [h.Class("relative min-h-screen px-4 py-16 sm:px-8 sm:py-20")],
-        [
+export const termsView = <M>(h: Html.H<M>) =>
+    h.div
+        .class("relative min-h-screen px-4 py-16 sm:px-8 sm:py-20")
+        .children(
             articleBackLink(h, "/", "Home"),
-            h.article(
-                [h.Class("mx-auto max-w-3xl")],
-                [
-                    h.header(
-                        [
-                            h.Class(
-                                "border-gold to-sky-light/30 shadow-pixel rounded-t-2xl border-3 border-b-0 bg-linear-to-br from-white p-6 sm:p-10"
-                            ),
-                        ],
-                        [
-                            h.h1(
-                                [h.Class("font-pixel text-dark-blue text-sm leading-relaxed sm:text-lg md:text-xl")],
-                                ["Terms of Service"]
-                            ),
-                            h.p([h.Class("text-text-dark/60 mt-3 text-lg")], ["Last updated: January 28, 2026"]),
-                        ]
-                    ),
-                    h.div(
-                        [
-                            h.Class(
-                                "border-gold bg-card-bg shadow-pixel-hover divide-y-2 divide-gray-100 rounded-b-2xl border-3 border-t-0 p-6 sm:p-10"
-                            ),
-                        ],
-                        [
+            h.article
+                .class("mx-auto max-w-3xl")
+                .children(
+                    h.header
+                        .class(
+                            "border-gold to-sky-light/30 shadow-pixel rounded-t-2xl border-3 border-b-0 bg-linear-to-br from-white p-6 sm:p-10"
+                        )
+                        .children(
+                            h.h1
+                                .class("font-pixel text-dark-blue text-sm leading-relaxed sm:text-lg md:text-xl")
+                                .children("Terms of Service"),
+                            h.p.class("text-text-dark/60 mt-3 text-lg").children("Last updated: January 28, 2026")
+                        ),
+                    h.div
+                        .class(
+                            "border-gold bg-card-bg shadow-pixel-hover divide-y-2 divide-gray-100 rounded-b-2xl border-3 border-t-0 p-6 sm:p-10"
+                        )
+                        .children(
                             section(h, "first", "1. Acceptance of Terms", [
                                 para(h, "mb-4 text-lg leading-relaxed sm:text-xl", [
                                     'By accessing or using Tinyburg ("the Service"), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use the Service.',
@@ -67,15 +58,14 @@ export const termsView = <M>(h: HtmlBuilder<M>): Html =>
                                 para(h, "mb-4 text-lg leading-relaxed sm:text-xl", [
                                     "All trades involve virtual goods within TinyTower. These items have no real-world monetary value, and Tinyburg does not facilitate any exchange of real currency between users.",
                                 ]),
-                                h.div(
-                                    [h.Class("border-gold bg-gold/10 rounded-lg border-l-4 p-4")],
-                                    [
+                                h.div
+                                    .class("border-gold bg-gold/10 rounded-lg border-l-4 p-4")
+                                    .children(
                                         para(h, "text-lg leading-relaxed sm:text-xl", [
-                                            h.strong([h.Class("text-dark-blue")], ["Disclaimer:"]),
+                                            h.strong.class("text-dark-blue").children("Disclaimer:"),
                                             " Tinyburg is an independent fan project and is not affiliated with, endorsed by, or connected to NimbleBit LLC in any way. TinyTower and related marks are trademarks of NimbleBit LLC.",
-                                        ]),
-                                    ]
-                                ),
+                                        ])
+                                    ),
                             ]),
                             section(h, "middle", "3. User Accounts", [
                                 para(h, "mb-4 text-lg leading-relaxed sm:text-xl", [
@@ -158,10 +148,7 @@ export const termsView = <M>(h: HtmlBuilder<M>): Html =>
                                     discordServerLink(h),
                                     ".",
                                 ]),
-                            ]),
-                        ]
-                    ),
-                ]
-            ),
-        ]
-    );
+                            ])
+                        )
+                )
+        );

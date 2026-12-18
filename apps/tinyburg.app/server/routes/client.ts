@@ -1,13 +1,18 @@
+import { Layer } from "effect";
+import { FetchHttpClient } from "effect/http";
+
 import * as ServerRendering from "@tinyburg/shared-ui/ServerRendering";
 
-import { siteUrl } from "../environment.ts";
+import { App } from "../../client/App.ts";
+import { AppRoute } from "../../client/routes.ts";
 
 /**
- * The foldkit app: built assets from dist/client, and every other GET (the
+ * The Effect UI app: built assets from dist/client, and every other GET (the
  * client-side routes, like /towers/@me) rendered on the server and hydrated
  * in the browser.
  */
 export const ClientRoutesLive = ServerRendering.layer({
+    app: App,
+    routes: AppRoute,
     dist: new URL("../../dist/", import.meta.url),
-    origin: siteUrl,
-});
+}).pipe(Layer.provide(FetchHttpClient.layer));

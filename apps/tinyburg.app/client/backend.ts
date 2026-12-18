@@ -1,35 +1,35 @@
-import { Clock, Context, Effect, Layer, Option, Result, Schema as S, SynchronizedRef } from "effect";
+import { Clock, Context, Effect, Layer, Option, Schema as S, SynchronizedRef } from "effect";
 import { HttpClient, HttpClientError, HttpClientRequest, HttpClientResponse } from "effect/http";
-import { HttpApiClient } from "effect/http-api";
+import { HttpApiClient, HttpApiClientError } from "effect/http-api";
+import { Query, UiHttpApi } from "effect/ui";
 
+import type { User } from "../domain/models.ts";
+
+import { finishWrites } from "@tinyburg/shared-ui/Requests";
 import { Api as TinyburgApi } from "@tinyburg/tinyburg-sdk/Sdk";
-import { OpenOffer, Api as TreasuryApi, TreasuryStats } from "@tinyburg/treasury-sdk/Sdk";
-import { AsyncData, Command, Http } from "foldkit";
-import { defineMessageUnion } from "foldkit/message";
-import { taggedStruct } from "foldkit/schema";
+import { Api as TreasuryApi } from "@tinyburg/treasury-sdk/Sdk";
 
-import { User } from "../domain/models.ts";
 import { AuthApi } from "../shared/auth.ts";
 
 /**
- * The derived tinyburg api client, built once at boot. Requests are same-origin
+ * The derived tinyburg api client. Requests are same-origin
  * so the session cookie rides along on its own, and the server accepts it in
  * place of a bearer token, for the scopes it grants the first party.
  */
-export class Api extends Context.Service<Api>()("@tinyburg/tinyburg.app/client/Api", {
-    make: HttpApiClient.make(TinyburgApi),
-}) {
-    static readonly Default = Layer.effect(this, Api.make).pipe(Layer.provide(Http.layer));
+export class Api extends Context.Service<Api, HttpApiClient.ForApi<typeof TinyburgApi>>()(
+    "@tinyburg/tinyburg.app/client/Api"
+) {
+    static readonly layer = Layer.effect(Api, HttpApiClient.make(TinyburgApi));
 }
 
 /**
  * The derived client for the cookie-session api: who this browser is signed in
  * as, everywhere else it is signed in, and the providers it signs in through.
  */
-export class Auth extends Context.Service<Auth>()("@tinyburg/tinyburg.app/client/Auth", {
-    make: HttpApiClient.make(AuthApi),
-}) {
-    static readonly Default = Layer.effect(this, Auth.make).pipe(Layer.provide(Http.layer));
+export class Auth extends Context.Service<Auth, HttpApiClient.ForApi<typeof AuthApi>>()(
+    "@tinyburg/tinyburg.app/client/Auth"
+) {
+    static readonly layer = Layer.effect(Auth, HttpApiClient.make(AuthApi));
 }
 
 /**
@@ -144,7 +144,9 @@ export class Treasury extends Context.Service<Treasury>()("@tinyburg/tinyburg.ap
         return {
             TreasuryGroup: yield* HttpApiClient.group(TreasuryApi, {
                 group: "TreasuryGroup",
-                httpClient: withFirstPartyToken(http, token),
+                // The token has to be fetched before the request itself is sent,
+                // so leaving in between must not stop a write either.
+                httpClient: finishWrites(withFirstPartyToken(http, token)),
             }),
             TreasuryPublicGroup: yield* HttpApiClient.group(TreasuryApi, {
                 group: "TreasuryPublicGroup",
@@ -153,114 +155,34 @@ export class Treasury extends Context.Service<Treasury>()("@tinyburg/tinyburg.ap
         };
     }),
 }) {
-    static readonly Default = Layer.effect(this, Treasury.make).pipe(Layer.provide(Http.layer));
+    static readonly layer = Layer.effect(Treasury, Treasury.make);
 }
 
-/** Everything a command may reach for, provided to the runtime at boot. */
-export type Backend = Api | Auth | Treasury;
-export const BackendLive: Layer.Layer<Backend> = Layer.mergeAll(Api.Default, Auth.Default, Treasury.Default);
-
-/**
- * The signed-in user, modelled with the same schema the session endpoint
- * serves. Nothing is re-exported from the api definition for this: the domain
- * model is the shared vocabulary, and the derived client's return type checks
- * the two stay one thing at the `SignedIn({ user })` below.
- */
+/** The signed-in user, as the session endpoint serves them. */
 export type SessionUser = typeof User.json.Type;
 
-// Who is signed in. The app holds nothing: the cookie is the whole of its
-// authentication, and it cannot read it.
-export const SignedOut = taggedStruct("SignedOut");
-export const CheckingSession = taggedStruct("CheckingSession");
-export const SignedIn = taggedStruct("SignedIn", { user: User.json });
-export const SessionState = S.Union([SignedOut, CheckingSession, SignedIn]);
-export type SessionState = typeof SessionState.Type;
-
-const LinkedTower = S.Struct({ playerId: S.String, createdAt: S.DateTimeUtc });
-
-// The failure is a key the view resolves into the visitor's language, not a
-// finished sentence: this command runs without knowing which language that is.
-export const LinkedTowers = AsyncData.Schema(S.Array(LinkedTower), S.Literals(["loadFailed"]));
-export type LinkedTowers = typeof LinkedTowers.schema.Type;
-
-/** The treasury's public counters, for the home page's stat tiles. */
-export const Stats = AsyncData.Schema(TreasuryStats, S.Literals(["loadFailed"]));
-export type Stats = typeof Stats.schema.Type;
-
-/** The treasury's open offers, which the market pages filter by what they give. */
-export const Offers = AsyncData.Schema(S.Array(OpenOffer), S.Literals(["loadFailed"]));
-export type Offers = typeof Offers.schema.Type;
-
 /**
- * What the backend tells the application.
+ * Who this browser is signed in as, if anyone. The app holds nothing: the
+ * cookie is the whole of its authentication, and it cannot read it.
  *
- * One union rather than a constructor per message: `defineMessageUnion`
- * declares the whole set at once and hangs the constructors off the result, so
- * the union and its members cannot drift apart.
+ * Asked by the browser alone. The server renders every visitor the same page
+ * and does not forward their cookie, so it could only answer "nobody".
  */
-export const BackendMessage = defineMessageUnion({
-    GotSession: { session: SessionState },
+export class GetSession extends Query.Service<GetSession>()("tinyburg/GetSession", {
+    ...UiHttpApi.schemas({ api: AuthApi, group: "AuthGroup", endpoint: "session" }),
+    staleTime: "Infinity",
+    server: false,
+}) {
+    static readonly layer = this.toLayer(
+        Effect.map(Auth, (auth) => () => HttpApiClientError.wrap(auth.AuthGroup.session()))
+    );
+}
 
-    /** The outcome of a towers fetch; update folds it into the current state with
-     *  `AsyncData.settle`, which keeps held data as Stale on failure. */
-    SettledLinkedTowers: { result: S.Result(S.Array(LinkedTower), S.Literals(["loadFailed"])) },
-
-    SettledStats: { result: S.Result(TreasuryStats, S.Literals(["loadFailed"])) },
-
-    SettledOffers: { result: S.Result(S.Array(OpenOffer), S.Literals(["loadFailed"])) },
-});
-export type BackendMessage = typeof BackendMessage.Type;
-
-/** Asks the server who this browser is. */
-export const FetchSession = Command.define("FetchSession", {
-    messages: [BackendMessage.GotSession],
-    execute: Effect.gen(function* () {
-        const auth = yield* Auth;
-        const user = yield* auth.AuthGroup.session();
-        return BackendMessage.GotSession({ session: SignedIn({ user }) });
-    }).pipe(
-        // Unauthorized is a plain signed-out answer. Anything else gets the
-        // same treatment, because a gated page cannot render on a maybe.
-        Effect.catch(() => Effect.succeed(BackendMessage.GotSession({ session: SignedOut() })))
-    ),
-});
-
-/**
- * The public counters for the front page. No session involved: the endpoint
- * is the treasury's one unauthenticated group, and the proxy forwards it
- * with or without a visitor signed in.
- */
-export const FetchStats = Command.define("FetchStats", {
-    messages: [BackendMessage.SettledStats],
-    execute: Effect.gen(function* () {
-        const treasury = yield* Treasury;
-        const stats = yield* treasury.TreasuryPublicGroup.Stats();
-        return BackendMessage.SettledStats({ result: Result.succeed(stats) });
-    }).pipe(Effect.catch(() => Effect.succeed(BackendMessage.SettledStats({ result: Result.fail("loadFailed") })))),
-});
-
-/** The open offers for the market pages: public too, like the counters. */
-export const FetchOffers = Command.define("FetchOffers", {
-    messages: [BackendMessage.SettledOffers],
-    execute: Effect.gen(function* () {
-        const treasury = yield* Treasury;
-        const offers = yield* treasury.TreasuryPublicGroup.OpenOffers();
-        return BackendMessage.SettledOffers({ result: Result.succeed(offers) });
-    }).pipe(Effect.catch(() => Effect.succeed(BackendMessage.SettledOffers({ result: Result.fail("loadFailed") })))),
-});
-
-export const FetchLinkedTowers = Command.define("FetchLinkedTowers", {
-    messages: [BackendMessage.SettledLinkedTowers, BackendMessage.GotSession],
-    execute: Effect.gen(function* () {
-        const api = yield* Api;
-        const towers = yield* api.TinyTowerAccountsGroup.ListAccounts();
-        return BackendMessage.SettledLinkedTowers({
-            result: Result.succeed(towers.map((tower) => ({ playerId: tower.playerId, createdAt: tower.createdAt }))),
-        });
-    }).pipe(
-        // The session expired or was signed out elsewhere; re-running the
-        // gating sends the visitor back to login.
-        Effect.catchTag("Unauthorized", () => Effect.succeed(BackendMessage.GotSession({ session: SignedOut() }))),
-        Effect.catch(() => Effect.succeed(BackendMessage.SettledLinkedTowers({ result: Result.fail("loadFailed") })))
-    ),
-});
+/** The visitor's linked towers: what My Towers lists, and what a trade is made from. */
+export class GetLinkedTowers extends UiHttpApi.QueryService<GetLinkedTowers>()("tinyburg/GetLinkedTowers", {
+    api: TinyburgApi,
+    client: Api,
+    group: "TinyTowerAccountsGroup",
+    endpoint: "ListAccounts",
+    staleTime: 0,
+}) {}

@@ -15,6 +15,7 @@
         "routes",
         "services",
         "shared",
+        "test",
         "workflows",
         "cookies.ts",
         "crypto.ts",

@@ -4,7 +4,7 @@
  * Every locale is typed `: ConsentMessages`, so a missing key anywhere is a
  * compile error. Brand names (Tinyburg, TinyTower) and scope identifiers stay
  * in English in every locale. Interpolated values (`clientName`, `host`) arrive
- * raw: the page is a Foldkit view, so escaping happens in the serializer at the
+ * raw: the page is an Effect UI view, so escaping happens in the serializer at the
  * point the text becomes markup, not at each call site here.
  */
 

@@ -2,10 +2,6 @@
  * The languages tinyburg speaks, how a running app decides which one to use,
  * and the locale-aware formatting that follows from the choice.
  *
- * Deliberately not re-exported from the package index: servers and the
- * Discord bot import `@tinyburg/shared-ui/Internationalization` directly, and the
- * index pulls in the foldkit components they have no use for.
- *
  * @since 1.0.0
  */
 
@@ -47,16 +43,6 @@ const fromCandidates = (candidates: ReadonlyArray<string>): Language => {
     }
     return defaultLanguage;
 };
-
-/**
- * Negotiation for the browser. Call with
- * `navigator.languages ?? [navigator.language]`; the list is already in
- * preference order.
- *
- * @since 1.0.0
- * @category Negotiation
- */
-export const fromNavigator: (candidates: ReadonlyArray<string>) => Language = fromCandidates;
 
 /**
  * Negotiation for an `Accept-Language` header: parses q-values, drops

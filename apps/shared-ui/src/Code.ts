@@ -14,7 +14,7 @@
  * @since 1.0.0
  */
 
-import type { Html, HtmlBuilder } from "foldkit/html";
+import type { Html } from "effect/ui/html";
 
 /**
  * The kinds of token we distinguish, named after the Light+ scopes they take
@@ -217,15 +217,13 @@ const tokenClass: Readonly<Record<TokenKind, string>> = {
  * @since 1.0.0
  * @category Views
  */
-export const codeBlock = <M>(h: HtmlBuilder<M>, language: Language, source: string): Html =>
-    h.pre(
-        [h.Class("font-code text-code-plain block overflow-x-auto rounded-lg bg-gray-800 px-4 py-3 text-sm")],
-        [
+export const codeBlock = <M>(h: Html.H<M>, language: Language, source: string) =>
+    h.pre
+        .class("font-code text-code-plain block overflow-x-auto rounded-lg bg-gray-800 px-4 py-3 text-sm")
+        .children(
             h.code(
-                [],
                 highlight(language, source).map((token) =>
-                    token.kind === "plain" ? token.text : h.span([h.Class(tokenClass[token.kind])], [token.text])
+                    token.kind === "plain" ? token.text : h.span.class(tokenClass[token.kind]).children(token.text)
                 )
-            ),
-        ]
-    );
+            )
+        );
