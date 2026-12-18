@@ -59,7 +59,7 @@
         "@efffrida/polyfills": "0.0.26",
         "@tinyburg/insight": "workspace:*",
         "@types/frida-gum": "19.15.0",
-        "@yielded/auth": "0.1.0-beta.47",
+        "@yielded/auth": "0.1.0-beta.50",
         "effect": "4.2.1",
         "frida-il2cpp-bridge": "0.14.0",
         "redis": "6.3.1",
@@ -67,7 +67,7 @@
         "vitest": "5.1.0"
     },
     "peerDependencies": {
-        "@yielded/auth": "0.1.0-beta.47",
+        "@yielded/auth": "0.1.0-beta.50",
         "effect": "4.2.1"
     }
 }
