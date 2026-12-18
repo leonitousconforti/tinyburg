@@ -25,7 +25,7 @@
  * hands back only as the list `treasury:list_inventory` was consented for.
  */
 
-import { DateTime, Duration, Effect, Layer, Option, Schema } from "effect";
+import { DateTime, Duration, Effect, Fiber, Layer, Option, Schema } from "effect";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import type { Trade } from "../domain/model.ts";
@@ -82,6 +82,27 @@ const TreasuryGroupLive = HttpApiBuilder.group(
             return linked.some((account) => account.playerId === playerId);
         });
 
+        /**
+         * The caller's linked towers, to find the offers addressed to them. None
+         * if they cannot be listed right now, which hides those offers and
+         * nothing else: a trader who never connected, or a provider that is
+         * down or slow, is no reason to keep anybody from their own trades.
+         *
+         * The listing runs in a fiber of its own because a token exchange cannot
+         * be interrupted, so a timeout around it would wait for it to end.
+         */
+        const linkedPlayers = Effect.fnUntraced(
+            function* (userId: string) {
+                const listing = yield* Effect.forkDetach(tinyburg.listAccounts(userId));
+                const linked = yield* Fiber.join(listing).pipe(
+                    Effect.timeout("3 seconds"),
+                    Effect.ensuring(Effect.forkDetach(Fiber.interrupt(listing)))
+                );
+                return linked.map((account) => account.playerId);
+            },
+            Effect.orElseSucceed((): ReadonlyArray<PlayerId> => [])
+        );
+
         /** A trade as the api describes it, from one caller's point of view. */
         const encodeTrade = Effect.fnUntraced(function* (trade: Trade, userId: string) {
             const gives = yield* decodeItemSpec(trade.gives);
@@ -125,22 +146,24 @@ const TreasuryGroupLive = HttpApiBuilder.group(
             trade.proposerUserId === userId || Option.getOrUndefined(trade.counterpartyUserId) === userId;
 
         /**
-         * An offer anyone could take. The market lists these publicly, and a
-         * trader accepts one from its page, so its page is open to them.
+         * An offer the caller could take: an open one, or one addressed to a
+         * tower of theirs. The market lists the open ones publicly, and a trader
+         * accepts either from its page, so its page is open to them.
          */
-        const isOpenOffer = (trade: Trade, now: DateTime.Utc): boolean =>
-            trade.state === "proposed" &&
-            Option.isNone(trade.counterpartyUserId) &&
-            Option.isNone(trade.counterpartyPlayerId) &&
-            DateTime.isGreaterThan(trade.expiresAt, now);
+        const isOfferTo = Effect.fnUntraced(function* (trade: Trade, userId: string) {
+            const now = yield* DateTime.now;
+            if (trade.state !== "proposed" || Option.isSome(trade.counterpartyUserId)) return false;
+            if (DateTime.isLessThanOrEqualTo(trade.expiresAt, now)) return false;
+            if (Option.isNone(trade.counterpartyPlayerId)) return true;
+            return (yield* linkedPlayers(userId)).includes(trade.counterpartyPlayerId.value);
+        });
 
-        /** A trade the caller may look at: one of their own, or an open offer. `404` otherwise. */
+        /** A trade the caller may look at: one of their own, or an offer they could take. `404` otherwise. */
         const visibleTrade = Effect.fnUntraced(function* (tradeId: string, userId: string) {
             const trade = yield* Effect.orDie(trades.byId(tradeId));
-            const now = yield* DateTime.now;
-            if (Option.isNone(trade) || !(isParticipant(trade.value, userId) || isOpenOffer(trade.value, now))) {
-                return yield* new HttpApiError.NotFound();
-            }
+            if (Option.isNone(trade)) return yield* new HttpApiError.NotFound();
+            const visible = isParticipant(trade.value, userId) || (yield* isOfferTo(trade.value, userId));
+            if (!visible) return yield* new HttpApiError.NotFound();
             return trade.value;
         });
 
@@ -169,7 +192,8 @@ const TreasuryGroupLive = HttpApiBuilder.group(
             .handle("ListTrades", () =>
                 Effect.gen(function* () {
                     const user = yield* requireTrader;
-                    const mine = yield* Effect.orDie(trades.listForUser(user.userId));
+                    const playerIds = yield* linkedPlayers(user.userId);
+                    const mine = yield* Effect.orDie(trades.listForUser({ userId: user.userId, playerIds }));
                     return yield* Effect.forEach(mine, (trade) => encodeTrade(trade, user.userId));
                 })
             )

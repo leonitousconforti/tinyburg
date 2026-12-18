@@ -2119,7 +2119,7 @@ Since v1.0.0
 
 A trade as the api describes it. `gives` and `wants` are always from the
 proposer's point of view; `role` is which side the caller is on, absent for
-an open offer the caller could accept.
+an offer the caller could accept.
 
 **Signature**
 
@@ -2221,7 +2221,7 @@ Since v1.0.0
 ## TradeDetail
 
 A trade with its legs and its history, for the participants, or for any
-trader while it is an open offer.
+trader who could accept it.
 
 **Signature**
 
