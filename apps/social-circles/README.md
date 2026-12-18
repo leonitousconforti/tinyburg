@@ -44,14 +44,14 @@ One process runs everything, on a single-node Effect cluster backed by the same 
 | `domain/games.ts`         | Which games exist, and how (or whether) each one's friends list can be read        |
 | `shared/games.ts`         | The game vocabulary both the server and the browser hold: ids, names, keys         |
 | `client/ui/forceGraph.ts` | The circle as a force-directed graph, laid out once as a pure function             |
-| `client/`                 | The foldkit dashboard: your towers, your circle drawn, and leaving                 |
+| `client/`                 | The Effect UI dashboard: your towers, your circle drawn, and leaving               |
 | `domain/`                 | Consent, graph, grants, crawl state, sessions, purge                               |
 
 ### Running it
 
 There is no vite dev server. The Effect http server serves `dist/` in
-development exactly as in production (the browser assets, and the server
-renderer for every page), so build the client first:
+development exactly as in production (the browser assets, and the `index.html`
+that every page is rendered into), so build the client first:
 
 ```sh
 pnpm --filter @tinyburg/social-circles build
@@ -112,7 +112,7 @@ What is still worth narrowing is upstream: `<game>:pull_save` returns a whole sa
 
 The dashboard draws a participant's whole circle as one force-directed graph: their towers, everyone mutually friended with them, and the mutual friendships among that set.
 
-The layout is a pure function run once when the data arrives, with the result kept in the model, rather than a simulation ticking in a subscription. Same input, same picture, no frame loop, and nothing calls `Math.random`. Because a friendship cannot span games, the graph is always at least one component per game, so each game gets an anchor and a gentle pull toward it: the components become one labelled constellation per game instead of drifting wherever repulsion happens to push them.
+The layout is a pure function run once when the data arrives, with the result kept in the query cache, rather than a simulation ticking in a subscription. Same input, same picture, no frame loop, and nothing calls `Math.random`. Because a friendship cannot span games, the graph is always at least one component per game, so each game gets an anchor and a gentle pull toward it: the components become one labelled constellation per game instead of drifting wherever repulsion happens to push them.
 
 Colour carries the game in fixed catalog order, never cycled, and position plus a direct label on each cluster carry it too, so the picture survives more games than a palette can hold apart on colour alone.
 

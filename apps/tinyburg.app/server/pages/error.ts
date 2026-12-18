@@ -49,15 +49,6 @@ const notice = (model: ErrorModel): StandalonePage.Notice => {
 };
 
 /**
- * Renders a refusal to a complete HTML document.
- *
- * @since 1.0.0
- * @category Rendering
- */
-export const render = (model: ErrorModel): Effect.Effect<string> =>
-    StandalonePage.renderNotice(notice(model), { favicon: true });
-
-/**
  * Answers a refusal.
  *
  * @since 1.0.0
