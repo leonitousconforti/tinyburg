@@ -7,29 +7,28 @@
  * that lands on whichever device finished the round trip. They are rendered on
  * the server, and they are all the same card on the same sky-blue background.
  *
- * The shell and the stylesheet are real `.html` and `.css` files next to this
- * one, read once at module load. Foldkit refuses to render a view rooted at
- * `<html>`, `<head>` or `<body>` - a browser builds those from the document it
- * parses, so the served root would never be the element the view wrote - which
- * means the document shell has to be a template it splices into. It does not
- * have to be a string literal in a TypeScript file, though, and as its own
- * files these get syntax highlighting, formatting and an editor that
- * understands them.
- *
- * The stylesheet is served rather than inlined, so nothing here touches the
- * filesystem. It is still meant for a server: it renders documents and builds
- * http responses, and it is deliberately not re-exported from the package
- * index so a client bundle cannot reach it by accident.
+ * The stylesheet is a real `.css` file next to this one, and it is served
+ * rather than inlined, so nothing here touches the filesystem. It is still
+ * meant for a server: it renders documents and builds http responses.
  *
  * @since 1.0.0
  */
 
-import { Effect, Option } from "effect";
-import { Headers, HttpServerResponse } from "effect/http";
+import type { View } from "effect/ui";
 
-import type { Document, Html, HtmlBuilder } from "foldkit/html";
+import { Effect, Schema as S } from "effect";
+import { HttpServerResponse } from "effect/http";
+import { Head } from "effect/ui";
+import { Html, HtmlHead, HtmlServer } from "effect/ui/html";
 
-import * as Server from "foldkit/experimental/server";
+/**
+ * What the views here are written with: they are read once and posted from, so
+ * they send no messages.
+ *
+ * @since 1.0.0
+ * @category Models
+ */
+export type H = Html.H<never>;
 
 /**
  * Where the stylesheet is expected to be served from.
@@ -58,27 +57,23 @@ export const STYLESHEET_HREF = "/standalone.css";
 export const stylesheetFile = new URL("./StandalonePage.css", import.meta.url);
 
 /**
- * The document shell.
+ * Renders a standalone page into its document.
  *
- * Foldkit refuses to render a view rooted at `<html>`, `<head>` or `<body>` -
- * a browser builds those from the document it parses, so the served root would
- * never be the element the view wrote - so the shell has to be a template it
- * splices into. With the stylesheet served separately there is little left of
- * it, which is the point.
- *
- * `<title>` and `<html lang>` are placeholders; Foldkit overwrites both from
- * the rendered `Document` and needs them present to have somewhere to write.
+ * There are no scripts and no render state in it. Every page built on this is a
+ * heading, some text and at most a form of submit buttons, so there is nothing
+ * for a browser to take over, and it behaves the same with scripting turned
+ * off.
  */
-const template = (options: { readonly favicon: boolean }): string => `<!doctype html>
-<html lang="en">
+const documentOf = (page: HtmlServer.Rendered<unknown>, favicon: boolean): string => `<!doctype html>
+<html ${page.htmlAttributes}>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width" />
-<title></title>
-${options.favicon ? '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n' : ""}<link rel="stylesheet" href="${STYLESHEET_HREF}" />
+${page.head}
+${favicon ? '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n' : ""}<link rel="stylesheet" href="${STYLESHEET_HREF}" />
 </head>
 <body>
-<div id="root"></div>
+${page.html}
 </body>
 </html>`;
 
@@ -91,11 +86,8 @@ ${options.favicon ? '<link rel="icon" type="image/svg+xml" href="/favicon.svg" /
  * @since 1.0.0
  * @category Views
  */
-export const card = (
-    h: HtmlBuilder<never>,
-    options: { readonly centered?: boolean },
-    children: ReadonlyArray<Html>
-): Html => h.main([h.Class(options.centered === true ? "card centered" : "card")], children);
+export const card = <C extends View.Children<never>>(h: H, options: { readonly centered?: boolean }, children: C) =>
+    h.main.class("card", options.centered === true && "centered").children(children);
 
 /**
  * The lead line under a heading, when the card carries more below it.
@@ -103,7 +95,7 @@ export const card = (
  * @since 1.0.0
  * @category Views
  */
-export const lead = (h: HtmlBuilder<never>, text: string): Html => h.p([h.Class("lead")], [text]);
+export const lead = (h: H, text: string) => h.p.class("lead").children(text);
 
 /**
  * A footnote under everything else, such as where a form will send you.
@@ -111,7 +103,7 @@ export const lead = (h: HtmlBuilder<never>, text: string): Html => h.p([h.Class(
  * @since 1.0.0
  * @category Views
  */
-export const footnote = (h: HtmlBuilder<never>, text: string): Html => h.p([h.Class("footnote")], [text]);
+export const footnote = (h: H, text: string) => h.p.class("footnote").children(text);
 
 /**
  * The list of things a page is asking the visitor to agree to.
@@ -119,11 +111,8 @@ export const footnote = (h: HtmlBuilder<never>, text: string): Html => h.p([h.Cl
  * @since 1.0.0
  * @category Views
  */
-export const permissions = (h: HtmlBuilder<never>, items: ReadonlyArray<string>): Html =>
-    h.ul(
-        [h.Class("permissions")],
-        items.map((item) => h.li([], [`✅ ${item}`]))
-    );
+export const permissions = (h: H, items: ReadonlyArray<string>) =>
+    h.ul.class("permissions").children(items.map((item) => h.li(`✅ ${item}`)));
 
 /**
  * A form of submit buttons, one per answer.
@@ -136,7 +125,7 @@ export const permissions = (h: HtmlBuilder<never>, items: ReadonlyArray<string>)
  * @category Views
  */
 export const actions = (
-    h: HtmlBuilder<never>,
+    h: H,
     options: {
         readonly action: string;
         readonly hidden?: Readonly<Record<string, string>> | undefined;
@@ -147,46 +136,57 @@ export const actions = (
             readonly variant: "primary" | "secondary";
         }>;
     }
-): Html =>
-    h.form(
-        [h.Method("post"), h.Action(options.action), h.Class("actions")],
-        [
-            ...Object.entries(options.hidden ?? {}).map(([name, value]) =>
-                h.input([h.Type("hidden"), h.Name(name), h.Value(value)])
-            ),
-            ...options.buttons.map((button) =>
-                h.button(
-                    [h.Class(button.variant), h.Type("submit"), h.Name(options.name), h.Value(button.value)],
-                    [button.label]
-                )
-            ),
-        ]
-    );
+) =>
+    h.form
+        .attrs({ method: "post", action: options.action })
+        .class("actions")
+        .children(
+            Object.entries(options.hidden ?? {}).map(([name, value]) => h.input.attrs({ type: "hidden", name, value })),
+            options.buttons.map((button) =>
+                h.button
+                    .class(button.variant)
+                    .attrs({ type: "submit", name: options.name, value: button.value })
+                    .children(button.label)
+            )
+        );
+
+/**
+ * One page: what goes in its card, and what its document says about it.
+ *
+ * @since 1.0.0
+ * @category Models
+ */
+export interface Page {
+    readonly title: string;
+    /** Stamped on `<html lang>`, so a screen reader announces the right language. */
+    readonly language: string;
+    readonly view: (h: H) => View.Content<never>;
+    readonly favicon?: boolean | undefined;
+}
 
 /**
  * Renders a standalone page to a complete HTML document.
  *
- * Always a static render. Every page built on this is a heading, some text and
- * at most a form of submit buttons, so there is nothing for a client runtime to
- * do: no hydration stamp, no Flags payload, no bundle, and identical behaviour
- * with scripting turned off.
- *
- * A render failure means the view produced markup the HTML parser would
- * reshape, which is a bug in that view rather than a condition the request
+ * The page needs nothing and runs nothing, so a render that failed means its
+ * view threw. That is a bug in the view rather than a condition the request
  * could recover from, so it is a defect.
  *
  * @since 1.0.0
  * @category Rendering
  */
-export const render = <Model>(options: {
-    readonly model: Model;
-    readonly view: (model: Model, h: HtmlBuilder<never>) => Document;
-    readonly favicon?: boolean | undefined;
-}): Effect.Effect<string> =>
-    Server.renderToString({ init: () => ({ model: options.model }), view: options.view }, { isHydratable: false }).pipe(
-        Effect.map((rendered) => Server.injectIntoTemplate(template({ favicon: options.favicon ?? false }), rendered)),
-        Effect.orDie
+export const render = (page: Page): Effect.Effect<string> => {
+    const component = Html.component({ name: "StandalonePage", model: S.Struct({}), message: S.Never }).make({
+        init: () => ({}),
+        update: ($) => $.model,
+        head: () => [Head.title(page.title), HtmlHead.lang(page.language)],
+        view: page.view,
+    });
+
+    return HtmlServer.renderToHtml(component, {}).pipe(
+        Effect.tap((rendered) => (rendered.model === undefined ? Effect.die(rendered.failures) : Effect.void)),
+        Effect.map((rendered) => documentOf(rendered, page.favicon ?? false))
     );
+};
 
 /**
  * A page that is a heading and a sentence, and nothing else.
@@ -205,61 +205,12 @@ export interface Notice {
     readonly body: string;
 }
 
-/**
- * @since 1.0.0
- * @category Views
- */
-export const noticeView = (notice: Notice, h: HtmlBuilder<never>): Document => ({
+const noticePage = (notice: Notice, favicon: boolean | undefined): Page => ({
     title: `${notice.title} | Tinyburg`,
-    lang: notice.language,
-    body: card(h, { centered: true }, [h.h1([], [notice.title]), h.p([], [notice.body])]),
+    language: notice.language,
+    view: (h) => card(h, { centered: true }, [h.h1(notice.title), h.p(notice.body)]),
+    favicon,
 });
-
-/**
- * Renders a heading-and-a-sentence page.
- *
- * @since 1.0.0
- * @category Rendering
- */
-export const renderNotice = (
-    notice: Notice,
-    options?: { readonly favicon?: boolean | undefined }
-): Effect.Effect<string> => render({ model: notice, view: noticeView, favicon: options?.favicon ?? false });
-
-/**
- * The request header these pages choose their content by.
- *
- * They pick their language from `Accept-Language`, so two visitors asking for
- * the same URL get different bytes. A shared cache that does not know the
- * response depends on that header is free to hand one visitor's language - or,
- * on the Discord callback, one visitor's display name - to the next person who
- * asks.
- *
- * Only this one. `Accept` is not in here: every route built on this answers
- * HTML whatever the client asked for, so naming `Accept` would key caches on a
- * header the content does not depend on. Foldkit's {@link Server.varyWithAccept}
- * is for a host that negotiates with {@link Server.acceptsHtml} and serves
- * something else when the answer is no, which none of these do.
- */
-const VARY_ON = "accept-language";
-
-/**
- * Declares the request header the response varies on.
- *
- * Merged into whatever `vary` the response already carries rather than
- * assigned, through Foldkit's `varyWith`. Assigning is what drops the fields
- * already there, and a dropped field reads exactly like a dependency nobody
- * had - which is the bug that makes a shared cache hand one visitor another's
- * page. `varyWith` owns the parse: a comma-separated, case-insensitive list
- * where `*` already varies on everything, a name is not duplicated, and
- * `Accept-Language` is distinct from the shorter `Accept` it starts with.
- */
-const varyOnLanguage = (response: HttpServerResponse.HttpServerResponse): HttpServerResponse.HttpServerResponse =>
-    HttpServerResponse.setHeader(
-        response,
-        "vary",
-        Server.varyWith(Option.getOrUndefined(Headers.get(response.headers, "vary")), VARY_ON)
-    );
 
 /**
  * Renders a standalone page and wraps it in a response.
@@ -270,24 +221,20 @@ const varyOnLanguage = (response: HttpServerResponse.HttpServerResponse): HttpSe
  * built on this is about one visitor's one request - an authorization they are
  * deciding on, a link that was just made, a refusal for a request that has
  * already been answered - none of it worth keeping and some of it worth not
- * keeping; and `vary`, per {@link VARY_ON}.
+ * keeping; and `vary`, because the language comes from `Accept-Language`, so a
+ * shared cache that ignored it could hand one visitor's page to the next.
  *
  * @since 1.0.0
  * @category Rendering
  */
-export const respond = <Model>(options: {
-    readonly model: Model;
-    readonly view: (model: Model, h: HtmlBuilder<never>) => Document;
-    readonly favicon?: boolean | undefined;
-    readonly status?: number | undefined;
-}): Effect.Effect<HttpServerResponse.HttpServerResponse> =>
-    render(options).pipe(
-        Effect.map((html) =>
-            HttpServerResponse.html(html).pipe(
-                HttpServerResponse.setStatus(options.status ?? 200),
-                HttpServerResponse.setHeader("cache-control", "no-store"),
-                varyOnLanguage
-            )
+export const respond = (
+    page: Page,
+    options?: { readonly status?: number | undefined }
+): Effect.Effect<HttpServerResponse.HttpServerResponse> =>
+    Effect.map(render(page), (html) =>
+        HttpServerResponse.html(html).pipe(
+            HttpServerResponse.setStatus(options?.status ?? 200),
+            HttpServerResponse.setHeaders({ "cache-control": "no-store", vary: "accept-language" })
         )
     );
 
@@ -300,10 +247,4 @@ export const respond = <Model>(options: {
 export const respondNotice = (
     notice: Notice,
     options?: { readonly favicon?: boolean | undefined; readonly status?: number | undefined }
-): Effect.Effect<HttpServerResponse.HttpServerResponse> =>
-    respond({
-        model: notice,
-        view: noticeView,
-        favicon: options?.favicon ?? false,
-        ...(options?.status === undefined ? {} : { status: options.status }),
-    });
+): Effect.Effect<HttpServerResponse.HttpServerResponse> => respond(noticePage(notice, options?.favicon), options);

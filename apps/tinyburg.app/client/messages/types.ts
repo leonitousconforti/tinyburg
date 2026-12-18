@@ -279,8 +279,7 @@ export interface TowerMeMessages {
     readonly towersHeading: string;
     readonly linkATower: string;
     readonly noTowers: string;
-    readonly noTowersDetailLong: string;
-    readonly noTowersDetailShort: string;
+    readonly noTowersDetail: string;
     readonly loadingTowers: string;
     readonly towersLoadFailed: string;
     readonly linkedOn: (date: string) => string;
