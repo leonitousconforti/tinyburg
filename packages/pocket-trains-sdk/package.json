@@ -51,8 +51,8 @@
     },
     "devDependencies": {
         "@effect/platform-node": "4.2.1",
-        "@efffrida/il2cpp-bridge": "0.0.60",
-        "@efffrida/polyfills": "0.0.23",
+        "@efffrida/il2cpp-bridge": "0.0.63",
+        "@efffrida/polyfills": "0.0.26",
         "@tinyburg/insight": "workspace:*",
         "@types/frida-gum": "19.15.0",
         "@yielded/auth": "0.1.0-beta.47",

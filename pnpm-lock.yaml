@@ -262,8 +262,8 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.3.1)
       '@efffrida/gplayapi':
-        specifier: 0.0.41
-        version: 0.0.41(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.44
+        version: 0.0.44(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       effect:
         specifier: 4.2.1
         version: 4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)
@@ -609,11 +609,11 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.3.1)
       '@efffrida/il2cpp-bridge':
-        specifier: 0.0.60
-        version: 0.0.60(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.63
+        version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/polyfills':
-        specifier: 0.0.23
-        version: 0.0.23
+        specifier: 0.0.26
+        version: 0.0.26
       '@tinyburg/insight':
         specifier: workspace:*
         version: link:../insight
@@ -645,11 +645,11 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.3.1)
       '@efffrida/il2cpp-bridge':
-        specifier: 0.0.60
-        version: 0.0.60(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.63
+        version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/polyfills':
-        specifier: 0.0.23
-        version: 0.0.23
+        specifier: 0.0.26
+        version: 0.0.26
       '@tinyburg/insight':
         specifier: workspace:*
         version: link:../insight
@@ -674,26 +674,26 @@ importers:
   packages/insight:
     dependencies:
       '@efffrida/frida-tools':
-        specifier: 0.0.67
-        version: 0.0.67(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.70
+        version: 0.0.70(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/gplayapi':
-        specifier: 0.0.41
-        version: 0.0.41(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.44
+        version: 0.0.44(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/il2cpp-bridge':
-        specifier: 0.0.60
-        version: 0.0.60(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.63
+        version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/platform':
-        specifier: 0.0.52
-        version: 0.0.52(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.55
+        version: 0.0.55(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/polyfills':
-        specifier: 0.0.23
-        version: 0.0.23
+        specifier: 0.0.26
+        version: 0.0.26
       '@efffrida/rpc':
-        specifier: 0.0.71
-        version: 0.0.71(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.74
+        version: 0.0.74(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       frida:
-        specifier: 17.26.2
-        version: 17.26.2
+        specifier: 17.32.1
+        version: 17.32.1
       frida-il2cpp-bridge:
         specifier: 0.14.0
         version: 0.14.0
@@ -715,11 +715,11 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.3.1)
       '@efffrida/il2cpp-bridge':
-        specifier: 0.0.60
-        version: 0.0.60(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.63
+        version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/polyfills':
-        specifier: 0.0.23
-        version: 0.0.23
+        specifier: 0.0.26
+        version: 0.0.26
       '@tinyburg/insight':
         specifier: workspace:*
         version: link:../insight
@@ -755,11 +755,11 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.3.1)
       '@efffrida/il2cpp-bridge':
-        specifier: 0.0.60
-        version: 0.0.60(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.63
+        version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/polyfills':
-        specifier: 0.0.23
-        version: 0.0.23
+        specifier: 0.0.26
+        version: 0.0.26
       '@tinyburg/insight':
         specifier: workspace:*
         version: link:../insight
@@ -789,11 +789,11 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.3.1)
       '@efffrida/il2cpp-bridge':
-        specifier: 0.0.60
-        version: 0.0.60(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.63
+        version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/polyfills':
-        specifier: 0.0.23
-        version: 0.0.23
+        specifier: 0.0.26
+        version: 0.0.26
       '@tinyburg/insight':
         specifier: workspace:*
         version: link:../insight
@@ -867,11 +867,11 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(vitest@5.1.0(patch_hash=be3ff017c14e2f4543070775e9a5bcc119068cf162f57a4f8235747b05c4e657)(vite@8.3.6))
       '@efffrida/il2cpp-bridge':
-        specifier: 0.0.60
-        version: 0.0.60(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.63
+        version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/polyfills':
-        specifier: 0.0.23
-        version: 0.0.23
+        specifier: 0.0.26
+        version: 0.0.26
       '@tinyburg/insight':
         specifier: workspace:*
         version: link:../insight
@@ -907,11 +907,11 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.3.1)
       '@efffrida/il2cpp-bridge':
-        specifier: 0.0.60
-        version: 0.0.60(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.63
+        version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/polyfills':
-        specifier: 0.0.23
-        version: 0.0.23
+        specifier: 0.0.26
+        version: 0.0.26
       '@tinyburg/insight':
         specifier: workspace:*
         version: link:../insight
@@ -966,23 +966,23 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.3.1)
       '@efffrida/frida-tools':
-        specifier: 0.0.67
-        version: 0.0.67(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.70
+        version: 0.0.70(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/gplayapi':
-        specifier: 0.0.41
-        version: 0.0.41(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.44
+        version: 0.0.44(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/il2cpp-bridge':
-        specifier: 0.0.60
-        version: 0.0.60(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.63
+        version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/platform':
-        specifier: 0.0.52
-        version: 0.0.52(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.55
+        version: 0.0.55(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@efffrida/polyfills':
-        specifier: 0.0.23
-        version: 0.0.23
+        specifier: 0.0.26
+        version: 0.0.26
       '@efffrida/rpc':
-        specifier: 0.0.71
-        version: 0.0.71(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 0.0.74
+        version: 0.0.74(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@types/frida-gum':
         specifier: 19.15.0
         version: 19.15.0
@@ -1334,36 +1334,36 @@ packages:
       effect: ^4.2.1
       vitest: '>=5.0.0 <6.0.0'
 
-  '@efffrida/frida-tools@0.0.67':
-    resolution: {integrity: sha512-faJXbmibKhIw5Iy8D8SUqNqjYlaWoX0vpPr+kkJsSpeKdxrGaE6XKTJx1uq6Ttwh5smPD2dAA4Qlb7xZ4DNPpA==}
+  '@efffrida/frida-tools@0.0.70':
+    resolution: {integrity: sha512-UopAwPhSrzI/uYAb1zd+L5eNg9nNeEe60kkcgr6IMqu8BRQn4tDxD02QfYcQQvY3Q8op1MuR6A5jz/eHANGJLw==}
     engines: {node: '>=24'}
     peerDependencies:
-      effect: 4.1.2
+      effect: 4.2.1
 
-  '@efffrida/gplayapi@0.0.41':
-    resolution: {integrity: sha512-a0wvcShgnN5iewK3Wd924qW9rmMrLG0I64e3EZzWt5C5FJ14FdjLvDdqo4gEaYK1dFBZleXgafq1qXnpqEBfHw==}
+  '@efffrida/gplayapi@0.0.44':
+    resolution: {integrity: sha512-c+yILQtefdgDVsHX/EWWWmSMJSTPC0WQ7CAfQLNK6XAZdWu6aJRtl3LrN+TfYsUa0ofUK1vPTJ5rMGzygvwf9Q==}
     engines: {node: '>=24'}
     peerDependencies:
-      effect: 4.1.2
+      effect: 4.2.1
 
-  '@efffrida/il2cpp-bridge@0.0.60':
-    resolution: {integrity: sha512-3zEnNWXNvAMfYXKyWSruLB2+e7uxWzZp5Oot0nkqD5j69VeBFUCK7zLk2ppcuBeUDji7AxtLcIcYlsedak+VRw==}
+  '@efffrida/il2cpp-bridge@0.0.63':
+    resolution: {integrity: sha512-Wi7a4k1aUWfCfpJlVZf0ApHhp0s7bF2NFhDXG/lWDoAe9IKpGi75W4BQuAbAD1n7AbqQjAakjHRZTodQTYuxCA==}
     peerDependencies:
-      effect: 4.1.2
+      effect: 4.2.1
 
-  '@efffrida/platform@0.0.52':
-    resolution: {integrity: sha512-0K1JVPwIGe116cC627YRBkQ1aw7PCC6czvhZMXc7fPT5ERLBu4Gq0wuNNW4FEtYRnwWrgptgZDsN8esHMPxt7g==}
+  '@efffrida/platform@0.0.55':
+    resolution: {integrity: sha512-/mknEshVsCBu9wHBCCeavpLBcF0LGgwLDjrMjKPaQdL1VFRMDg0CmCfkAy8+9PvGcSZuWGLgbME8JA5ADXooyA==}
     peerDependencies:
-      effect: 4.1.2
+      effect: 4.2.1
 
-  '@efffrida/polyfills@0.0.23':
-    resolution: {integrity: sha512-obleLGayYKtAJIopmqEJ/a7pxn9kwiM7HQsb5zwWzGH6LpK9YsXDI6aBSUnR9QYmMtbXo8pI41sksXC4+ti0ZQ==}
+  '@efffrida/polyfills@0.0.26':
+    resolution: {integrity: sha512-vLxfxjZEHE8JlaLX07CoD5X/EnrCdlcaQ6v0+1ZezF2TVGUvK74gzfV6JbDUCZrgAYJ0aNeNeC19LqjnY/jdlw==}
 
-  '@efffrida/rpc@0.0.71':
-    resolution: {integrity: sha512-rg2IGOK6LzqSVLeyvsf5CaUj9QXJpGoVKW2X/rqdn8Vr/MOaWz974CeQAd28jI9HjNvWwoQAarjtJl81unBdTA==}
+  '@efffrida/rpc@0.0.74':
+    resolution: {integrity: sha512-ALswxCq22Jh9/wNuH9St6INviBAFdInOQhL5s0rCgF8QwqvwZuBfPDt/F6fz0MsykYhTyD/l8kr/zFdA4gzEuA==}
     engines: {node: '>=24'}
     peerDependencies:
-      effect: 4.1.2
+      effect: 4.2.1
 
   '@fontsource/ibm-plex-mono@5.3.0':
     resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
@@ -2604,8 +2604,8 @@ packages:
     resolution: {integrity: sha512-rtqHgsE3x1j05QV7hfowEsRynf276xHhEJPgoh87Dv7PEa9Zz13VLxRtt19DNVCtIzyCfH1vdMANUCtMYU29Kw==}
     hasBin: true
 
-  frida@17.26.2:
-    resolution: {integrity: sha512-1dmLg8vOihZ/EQrJQN65/aUEAjlJc/qjej6kvsuhFTqpb7h0/itjGI1AtC+rhUntWaZlomzAO3zbeLxK2lsLBg==}
+  frida@17.32.1:
+    resolution: {integrity: sha512-Kmt9x1ZgjiajtJKuGNRBg4uhfI5JmtW6jM9Rz+rnmPob0IEOUUdl5w/nRUkOLg2aOS1DZowOEkC0HT0+bDAkjg==}
     engines: {node: '>=16'}
 
   fs-constants@1.0.0:
@@ -4042,35 +4042,35 @@ snapshots:
       effect: 4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)
       vitest: 5.1.0(patch_hash=be3ff017c14e2f4543070775e9a5bcc119068cf162f57a4f8235747b05c4e657)(vite@8.3.6)
 
-  '@efffrida/frida-tools@0.0.67(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
+  '@efffrida/frida-tools@0.0.70(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
     dependencies:
       effect: 4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)
-      frida: 17.26.2
+      frida: 17.32.1
 
-  '@efffrida/gplayapi@0.0.41(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
+  '@efffrida/gplayapi@0.0.44(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       effect: 4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)
 
-  '@efffrida/il2cpp-bridge@0.0.60(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
+  '@efffrida/il2cpp-bridge@0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
     dependencies:
       effect: 4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)
       frida-il2cpp-bridge: 0.14.0
 
-  '@efffrida/platform@0.0.52(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
+  '@efffrida/platform@0.0.55(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
     dependencies:
       effect: 4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)
 
-  '@efffrida/polyfills@0.0.23':
+  '@efffrida/polyfills@0.0.26':
     dependencies:
       abort-controller: 3.0.0
       event-target-polyfill: 0.0.4
       text-encoding-utf-8: 1.0.2
 
-  '@efffrida/rpc@0.0.71(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
+  '@efffrida/rpc@0.0.74(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
     dependencies:
-      '@efffrida/frida-tools': 0.0.67(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
-      '@efffrida/polyfills': 0.0.23
+      '@efffrida/frida-tools': 0.0.70(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+      '@efffrida/polyfills': 0.0.26
       effect: 4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)
 
   '@fontsource/ibm-plex-mono@5.3.0': {}
@@ -5049,7 +5049,7 @@ snapshots:
 
   frida-il2cpp-bridge@0.14.0: {}
 
-  frida@17.26.2:
+  frida@17.32.1:
     dependencies:
       bindings: 1.5.0
       minimatch: 10.2.6
