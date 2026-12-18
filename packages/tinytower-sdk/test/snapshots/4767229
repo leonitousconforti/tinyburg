@@ -429,7 +429,7 @@
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -527,7 +527,7 @@
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -625,7 +625,7 @@
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -723,12 +723,12 @@
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 79,
                   "g": 32,
@@ -824,12 +824,12 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 31,
                   "g": 119,
@@ -923,7 +923,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -1021,12 +1021,12 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 79,
                   "g": 32,
@@ -1120,7 +1120,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -1218,12 +1218,12 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 31,
                   "g": 119,
@@ -1317,7 +1317,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -1415,7 +1415,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -1513,7 +1513,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -1611,7 +1611,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -1709,7 +1709,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -1807,12 +1807,12 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 31,
                   "g": 119,
@@ -1906,7 +1906,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -1923,7 +1923,7 @@ He wanted to get a long little doggy!",
             "tie": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 251,
                 "g": 212,
                 "r": 253,
@@ -2004,7 +2004,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -2021,7 +2021,7 @@ He wanted to get a long little doggy!",
             "tie": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 238,
                 "g": 35,
                 "r": 248,
@@ -2102,7 +2102,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -2200,7 +2200,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -2217,7 +2217,7 @@ He wanted to get a long little doggy!",
             "tie": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 251,
                 "g": 212,
                 "r": 253,
@@ -2298,12 +2298,12 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 190,
                   "g": 50,
@@ -2397,7 +2397,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -2495,7 +2495,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -2593,12 +2593,12 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 90,
                   "g": 140,
@@ -2692,12 +2692,12 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 90,
                   "g": 140,
@@ -2791,7 +2791,7 @@ He wanted to get a long little doggy!",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -2892,7 +2892,7 @@ Some people repeat themselves too often.",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -2976,7 +2976,7 @@ Some people repeat themselves too often.",
             "earrings": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 218,
                 "g": 179,
                 "r": 213,
@@ -2990,7 +2990,7 @@ Some people repeat themselves too often.",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -3088,12 +3088,12 @@ Some people repeat themselves too often.",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "color": {
                   "b": 190,
                   "g": 50,
@@ -3187,7 +3187,7 @@ Some people repeat themselves too often.",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -3204,7 +3204,7 @@ Some people repeat themselves too often.",
             "tie": {
               "_id": "Result",
               "_tag": "Success",
-              "value": {
+              "success": {
                 "b": 106,
                 "g": 51,
                 "r": 204,
@@ -3285,7 +3285,7 @@ Some people repeat themselves too often.",
             "hairAccessory": {
               "_id": "Result",
               "_tag": "Success",
-              "value": 1,
+              "success": 1,
             },
             "hat": {
               "_id": "Result",
@@ -3392,7 +3392,7 @@ Some people repeat themselves too often.",
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 227,
                 "g": 76,
@@ -3561,7 +3561,7 @@ Some people repeat themselves too often.",
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 120,
                 "g": 161,
@@ -3641,7 +3641,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 2,
+            "success": 2,
           },
           "hat": {
             "_id": "Result",
@@ -3658,7 +3658,7 @@ Some people repeat themselves too often.",
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 90,
               "g": 121,
               "r": 111,
@@ -3725,7 +3725,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 0,
+            "success": 0,
           },
           "hat": {
             "_id": "Result",
@@ -3795,7 +3795,7 @@ Some people repeat themselves too often.",
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 191,
               "g": 40,
               "r": 73,
@@ -3809,7 +3809,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -3894,12 +3894,12 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 12,
                 "g": 152,
@@ -3912,7 +3912,7 @@ Some people repeat themselves too often.",
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 196,
               "g": 166,
               "r": 209,
@@ -3980,7 +3980,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -4065,7 +4065,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -4082,7 +4082,7 @@ Some people repeat themselves too often.",
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 106,
               "g": 51,
               "r": 204,
@@ -4150,12 +4150,12 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 79,
                 "g": 32,
@@ -4236,7 +4236,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -4321,7 +4321,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -4406,7 +4406,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -4491,7 +4491,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -4576,7 +4576,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -4661,12 +4661,12 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 31,
                 "g": 119,
@@ -4747,7 +4747,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -4832,12 +4832,12 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 190,
                 "g": 50,
@@ -4918,12 +4918,12 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 101,
                 "g": 125,
@@ -5004,7 +5004,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -5021,7 +5021,7 @@ Some people repeat themselves too often.",
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 62,
               "g": 67,
               "r": 67,
@@ -5075,7 +5075,7 @@ Some people repeat themselves too often.",
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 66,
               "g": 11,
               "r": 27,
@@ -5089,7 +5089,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -5174,7 +5174,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -5259,12 +5259,12 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 90,
                 "g": 140,
@@ -5345,7 +5345,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -5416,7 +5416,7 @@ Some people repeat themselves too often.",
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 70,
               "g": 112,
               "r": 79,
@@ -5430,7 +5430,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -5515,12 +5515,12 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 206,
                 "g": 32,
@@ -5601,7 +5601,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -5686,7 +5686,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -5703,7 +5703,7 @@ Some people repeat themselves too often.",
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 238,
               "g": 35,
               "r": 248,
@@ -5771,7 +5771,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -5788,7 +5788,7 @@ Some people repeat themselves too often.",
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 251,
               "g": 212,
               "r": 253,
@@ -5842,7 +5842,7 @@ Some people repeat themselves too often.",
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 218,
               "g": 179,
               "r": 213,
@@ -5856,7 +5856,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -5941,7 +5941,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -6026,7 +6026,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -6097,7 +6097,7 @@ Some people repeat themselves too often.",
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 115,
               "g": 50,
               "r": 110,
@@ -6111,12 +6111,12 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "color": {
                 "b": 19,
                 "g": 94,
@@ -6197,7 +6197,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -6268,7 +6268,7 @@ Some people repeat themselves too often.",
           "earrings": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 142,
               "g": 130,
               "r": 35,
@@ -6282,7 +6282,7 @@ Some people repeat themselves too often.",
           "hairAccessory": {
             "_id": "Result",
             "_tag": "Success",
-            "value": 1,
+            "success": 1,
           },
           "hat": {
             "_id": "Result",
@@ -6299,7 +6299,7 @@ Some people repeat themselves too often.",
           "tie": {
             "_id": "Result",
             "_tag": "Success",
-            "value": {
+            "success": {
               "b": 64,
               "g": 180,
               "r": 17,
@@ -6574,12 +6574,12 @@ Some people repeat themselves too often.",
         "hairAccessory": {
           "_id": "Result",
           "_tag": "Success",
-          "value": 1,
+          "success": 1,
         },
         "hat": {
           "_id": "Result",
           "_tag": "Success",
-          "value": {
+          "success": {
             "color": {
               "b": 121,
               "g": 101,
@@ -6592,7 +6592,7 @@ Some people repeat themselves too often.",
         "tie": {
           "_id": "Result",
           "_tag": "Success",
-          "value": {
+          "success": {
             "b": 118,
             "g": 83,
             "r": 97,

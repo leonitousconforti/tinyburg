@@ -54,7 +54,7 @@ const SNAPSHOT = new URL("../../../packages/tinytower-sdk/test/snapshots/2021331
 /**
  * A decoded save, recovered from the snapshot corpus. The files are vitest
  * pretty-format output: JS object literals with bare ISO timestamps for
- * `DateTime`s and effect `Result`s flattened to `{ _id, _tag, value | failure }`.
+ * `DateTime`s and effect `Result`s flattened to `{ _id, _tag, success | failure }`.
  */
 const snapshotSave = Effect.gen(function* () {
     const text = fs
@@ -69,7 +69,7 @@ const snapshotSave = Effect.gen(function* () {
         if (!Predicate.isObject(value) || DateTime.isDateTime(value)) return value;
         if (value["_id"] === "Result") {
             return value["_tag"] === "Success"
-                ? Result.succeed(revive(value["value"]))
+                ? Result.succeed(revive(value["success"]))
                 : Result.fail(revive(value["failure"]));
         }
         return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, revive(entry)]));

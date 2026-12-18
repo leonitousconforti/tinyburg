@@ -157,8 +157,8 @@ while the gateway question is dealt with separately. The `SingleRunner` in
 
 ## The callback page
 
-The page the browser lands on after `/link` is `pages/result.ts`, a Foldkit
-view rendered statically on the server - no script, nothing to hydrate. It
+The page the browser lands on after `/link` is `pages/result.ts`, an
+Effect UI view rendered on the server - no script, nothing to hydrate. It
 names a Tinyburg display name, which its owner chose, so the escaping is the
 point: interpolating that into markup by hand is a decision that has to be got
 right every time it is written, and letting the serializer decide is one got

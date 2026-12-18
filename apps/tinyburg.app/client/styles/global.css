@@ -252,7 +252,7 @@
 
 /* Route changes animate through the View Transition API. The browser holds a
    snapshot of the outgoing page while the incoming one renders, so there is no
-   frame with neither on screen and no height snap between them. `main.ts`
+   frame with neither on screen and no height snap between them. `App.ts`
    decides per navigation which type below applies. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -371,7 +371,7 @@ html:active-view-transition-type(reveal)::view-transition-new(root) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    /* Route transitions opt out in `main.ts`, before one is ever started. */
+    /* Page transitions are not listed: Effect UI starts none here. */
     .cloud,
     .floor,
     .step-enter-forward,

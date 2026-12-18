@@ -362,9 +362,8 @@ export const de: Messages = {
         towersHeading: "Meine Türme",
         linkATower: "+ Turm verknüpfen",
         noTowers: "Noch keine Türme verknüpft",
-        noTowersDetailLong:
+        noTowersDetail:
             "Verknüpfen Sie Ihren TinyTower-Spielstand, um Ihre Bitizens zu synchronisieren und mit Spielern aus aller Welt zu tauschen.",
-        noTowersDetailShort: "Verknüpfen Sie Ihren TinyTower-Spielstand, um mit dem Tauschen zu beginnen.",
         loadingTowers: "Ihre Türme werden geladen...",
         towersLoadFailed: "Wir konnten Ihre Türme nicht laden. Bitte versuchen Sie es erneut.",
         linkedOn: (date) => `Verknüpft am ${date}`,

@@ -1,145 +1,142 @@
 /**
- * Serves a foldkit application that renders on the server and hydrates in the
- * browser.
+ * Serves an Effect UI application that renders on the server and hydrates in
+ * the browser.
  *
- * `vite build` with the plugin's `ssr.build` writes two things: the browser
- * assets under `dist/client`, and `dist/server/fetch.js`, a Web fetch handler
- * whose server entry renders whichever page a request asks for. The Effect
- * server keeps the routes it already owns (its api, auth and OIDC endpoints)
- * and mounts this layer last: a GET for a real file under `dist/client` gets
- * the file, and every other GET gets a rendered page from the fetch handler.
+ * `vite build` writes the browser half under `dist/client`: the assets, and an
+ * `index.html` that names them. The server half needs no build. The Effect
+ * server imports the same `App` the browser mounts and renders it into that
+ * `index.html`. It keeps the routes it already owns (its api, auth and OIDC
+ * endpoints) and mounts this layer last: a GET for a real file under
+ * `dist/client` gets the file, and every other GET gets a rendered page.
  *
- * The handler is loaded on the first page request rather than when the server
- * starts, and loaded again whenever the file changes. In development
- * `scripts/vite-watch.mjs` rebuilds beside the running server, which can be up
- * before the first build lands, and every build replaces `fetch.js` with a new
- * file under a new build id. `node --watch` does not notice a replaced file
- * after the first time, so the server checks for itself. Each reload keeps the
- * previous module in memory, which only a long development session will see.
- *
- * Like `StandalonePage`, this is server code and is deliberately not
- * re-exported from the package index.
+ * The template is read for each page rather than once when the server starts.
+ * In development `vite build --watch` rebuilds beside the running server,
+ * which can be up before the first build lands, and every build names its
+ * assets by a new content hash.
  *
  * @since 1.0.0
  */
 
-import { type Config, Data, Effect, FileSystem, Layer, Option, Path, Predicate } from "effect";
+import type { Component, View } from "effect/ui";
+import type { BrowserHost, Html } from "effect/ui/html";
+
+import { Context, Effect, FileSystem, Layer, Option, Path, Scope } from "effect";
 import { HttpRouter, type HttpServerError, HttpServerRequest, HttpServerResponse, HttpStaticServer } from "effect/http";
+import { Router } from "effect/ui";
+import { HtmlServer } from "effect/ui/html";
 
-import * as Server from "foldkit/experimental/server";
+import { type Language, fromAcceptLanguage } from "./Internationalization.ts";
 
-interface FetchHandler {
-    readonly fetch: (request: Request) => Promise<Response>;
-}
-
-/**
- * The server entry could not be loaded: `vite build` has not written it yet,
- * or what it wrote is not a fetch handler.
- *
- * @since 1.0.0
- * @category Errors
- */
-export class ServerEntryUnavailable extends Data.TaggedError("ServerEntryUnavailable")<{
-    readonly url: string;
-    readonly cause?: unknown;
-}> {}
-
-const isFetchModule = (module: unknown): module is { readonly default: FetchHandler } =>
-    Predicate.hasProperty(module, "default") &&
-    Predicate.hasProperty(module.default, "fetch") &&
-    Predicate.isFunction(module.default.fetch);
+/** Vite's entry html, which the page is rendered into and which is never served as it is. */
+const TEMPLATE = "index.html";
 
 const isRouteNotFound = (error: HttpServerError.HttpServerError): boolean => error.reason._tag === "RouteNotFound";
 
-/** Identifies one build's `fetch.js`: a rebuild writes a new file, so any of these changes. */
-const versionOf = (info: FileSystem.File.Info): string =>
-    [
-        Option.getOrElse(info.ino, () => 0n),
-        Option.match(info.mtime, { onNone: () => 0, onSome: (mtime) => mtime.getTime() }),
-        info.size,
-    ].join("-");
+/**
+ * A page answers one visitor's one request: it is in their language, and it
+ * names assets that the next deploy replaces.
+ */
+const pageHeaders = { "cache-control": "no-store", vary: "accept-language" };
 
 /**
  * Mounts the application on the router.
  *
- * `dist` is the directory `vite build` wrote `client/` and `server/` into, as
- * a URL ending in `/`. `origin` is the public origin the application is
- * served from: request urls are resolved against it rather than against the
- * `Host` header, which the client controls, before the server entry sees them.
+ * `app` is the root component, which takes the route and the visitor's
+ * language as props. `dist` is the directory `vite build` wrote `client/`
+ * into, as a URL ending in `/`.
+ *
+ * Only queries run during a render, and what they need is provided to this
+ * layer. One that is about the visitor has to be `server: false`: the server
+ * does not forward their cookies, so it would render everyone as signed out.
  *
  * @since 1.0.0
  * @category Layers
  */
-export const layer = (options: { readonly dist: URL; readonly origin: Config.Config<string> }) =>
+export const layer = <
+    Name extends string,
+    Model,
+    Msg,
+    Events,
+    R,
+    V extends View.Elements,
+    Routes extends Router.Routes,
+>(options: {
+    readonly app: Component.Members<
+        Name,
+        { readonly route: Routes["Type"]; readonly language: Language },
+        Model,
+        Msg,
+        Events,
+        R,
+        V,
+        any
+    > &
+        BrowserHost.HtmlRoot<V>;
+    readonly routes: Routes;
+    readonly dist: URL;
+}) =>
     Layer.effectDiscard(
         Effect.gen(function* () {
             const router = yield* HttpRouter.HttpRouter;
             const fileSystem = yield* FileSystem.FileSystem;
             const path = yield* Path.Path;
-            const origin = new URL(yield* options.origin).origin;
-
-            // No index: a directory is never answered from disk, so `/` and
-            // every other route reach the server entry instead of a 301 to a
-            // trailing slash or a stale `index.html`.
-            const root = yield* path.fromFileUrl(new URL("client", options.dist));
-            const staticFiles = yield* HttpStaticServer.make({ root, index: undefined });
-
-            const handlerUrl = new URL("server/fetch.js", options.dist).href;
-            const handlerPath = yield* path.fromFileUrl(new URL("server/fetch.js", options.dist));
-            let loaded: { readonly version: string; readonly handler: FetchHandler } | undefined;
-
-            const load = (version: string) =>
-                Effect.tryPromise({
-                    // The version in the query is what makes a rebuilt file a
-                    // new module rather than the one already in the cache.
-                    try: (): Promise<unknown> => import(`${handlerUrl}?build=${version}`),
-                    catch: (cause) => new ServerEntryUnavailable({ url: handlerUrl, cause }),
-                }).pipe(
-                    Effect.flatMap((module) =>
-                        isFetchModule(module)
-                            ? Effect.succeed(module.default)
-                            : Effect.fail(new ServerEntryUnavailable({ url: handlerUrl }))
-                    ),
-                    Effect.tap((handler) =>
-                        Effect.sync(() => {
-                            loaded = { version, handler };
-                        })
-                    )
-                );
-
-            // A rebuild in progress has deleted the file for a moment; the
-            // handler already loaded serves until the new one lands.
-            const fetchHandler = Effect.flatMap(Effect.option(fileSystem.stat(handlerPath)), (info) =>
-                Option.match(info, {
-                    onNone: () =>
-                        loaded === undefined
-                            ? Effect.fail(new ServerEntryUnavailable({ url: handlerUrl }))
-                            : Effect.succeed(loaded.handler),
-                    onSome: (info) => {
-                        const version = versionOf(info);
-                        return loaded?.version === version ? Effect.succeed(loaded.handler) : load(version);
-                    },
-                })
+            const services = Context.omit(Scope.Scope)(
+                yield* Effect.context<Exclude<R, Html.Host | Router.Services>>()
             );
 
-            const renderPage = (request: HttpServerRequest.HttpServerRequest) =>
-                Effect.gen(function* () {
-                    const url = Server.resolveRequestUrl(request.url, origin);
-                    if (url === undefined) return HttpServerResponse.empty({ status: 400 });
+            // No index: a directory is never answered from disk, so `/` and
+            // every other route are rendered instead of answering a 301 to a
+            // trailing slash or the empty template.
+            const root = yield* path.fromFileUrl(new URL("client", options.dist));
+            const staticFiles = yield* HttpStaticServer.make({ root, index: undefined });
+            const templatePath = path.join(root, TEMPLATE);
 
-                    const handler = yield* fetchHandler;
-                    const signal = yield* Effect.abortSignal;
-                    // Built directly rather than through `HttpServerRequest.toWeb`,
-                    // which derives the url from the `Host` header and fails the
-                    // whole render on one that does not parse. Only GETs reach
-                    // here, so there is no body to carry.
-                    const webRequest = new Request(url, { method: request.method, headers: request.headers, signal });
-                    const response = yield* Effect.promise(() => handler.fetch(webRequest));
-                    return HttpServerResponse.fromWeb(response);
-                }).pipe(
-                    Effect.catch((error) =>
+            // By the file a url names, the way the static server reads it: the
+            // template has more spellings than `/index.html`.
+            const isTemplate = (url: string): boolean =>
+                Option.exists(
+                    Option.liftThrowable(decodeURIComponent)(url.split("?", 1)[0] ?? ""),
+                    (pathname) => path.resolve(root, `.${pathname}`) === templatePath
+                );
+
+            const renderPage = Effect.fnUntraced(function* (request: HttpServerRequest.HttpServerRequest) {
+                const resolved = options.routes.resolve(request.url);
+                if (Option.isNone(resolved)) return HttpServerResponse.empty({ status: 404 });
+
+                const { invalid, notFound, redirected, route } = resolved.value;
+                if (redirected || invalid.length > 0) {
+                    return HttpServerResponse.redirect(options.routes.print(route), {
+                        // Temporary while a search param was dropped for not
+                        // decoding: the same url may decode later.
+                        status: invalid.length > 0 ? 302 : 301,
+                        headers: pageHeaders,
+                    });
+                }
+
+                const language = fromAcceptLanguage(request.headers["accept-language"]);
+                const template = yield* fileSystem.readFileString(templatePath);
+                // `includeProps` ships the language with the page: the browser
+                // cannot see which one the server picked.
+                const rendered = yield* HtmlServer.renderToHtml(
+                    options.app,
+                    { route, language },
+                    { includeProps: true }
+                ).pipe(Effect.provide(Router.static({ routes: options.routes, url: request.url })));
+                if (rendered.model === undefined) return yield* Effect.fail("the root component did not render");
+
+                return HttpServerResponse.text(HtmlServer.document(template, rendered), {
+                    status: notFound ? 404 : 200,
+                    contentType: "text/html; charset=utf-8",
+                    headers: pageHeaders,
+                });
+            });
+
+            const page = (request: HttpServerRequest.HttpServerRequest) =>
+                renderPage(request).pipe(
+                    Effect.provideContext(services),
+                    Effect.catchCause((cause) =>
                         Effect.as(
-                            Effect.logError("server render failed", error),
+                            Effect.logError("page could not be rendered", cause),
                             HttpServerResponse.text("This page could not be rendered.", { status: 503 })
                         )
                     )
@@ -149,16 +146,18 @@ export const layer = (options: { readonly dist: URL; readonly origin: Config.Con
                 "GET",
                 "/*",
                 HttpServerRequest.HttpServerRequest.use((request) =>
-                    staticFiles.pipe(
-                        Effect.catch((error) =>
-                            isRouteNotFound(error)
-                                ? renderPage(request)
-                                : // Not a file it can serve, for a reason other than
-                                  // there being none (a path through a file, a name
-                                  // too long): the app's own not-found page answers.
-                                  Effect.andThen(Effect.logWarning("static lookup failed", error), renderPage(request))
-                        )
-                    )
+                    isTemplate(request.url)
+                        ? page(request)
+                        : staticFiles.pipe(
+                              Effect.catch((error) =>
+                                  isRouteNotFound(error)
+                                      ? page(request)
+                                      : // Not a file it can serve, for a reason other than
+                                        // there being none (a path through a file, a name
+                                        // too long): the app's own not-found page answers.
+                                        Effect.andThen(Effect.logWarning("static lookup failed", error), page(request))
+                              )
+                          )
                 )
             );
         })
