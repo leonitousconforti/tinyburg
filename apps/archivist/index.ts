@@ -1,9 +1,9 @@
-import { Effect, Option } from "effect";
+import { Effect } from "effect";
 
 import { NodeRuntime } from "@effect/platform-node";
 import { GooglePlayApi } from "@efffrida/gplayapi";
 
-import { archiveToS3, highestArchivedVersion } from "./archive.ts";
+import { archiveToS3, firstUnarchivedVersion } from "./archive.ts";
 import { bundleIdentifiers } from "./games.ts";
 import { Live } from "./layers.ts";
 
@@ -13,9 +13,7 @@ Effect.gen(function* () {
         const offerType = details.item?.offer.at(0)?.offerType ?? 1;
 
         const mostRecentPublishedVersionCode = details.item?.details?.appDetails?.versionCode ?? 0n;
-        const firstUnarchivedVersionCode = yield* highestArchivedVersion(bundleIdentifier).pipe(
-            Effect.map(Option.match({ onNone: () => 0n, onSome: (highest) => highest + 1n }))
-        );
+        const firstUnarchivedVersionCode = yield* firstUnarchivedVersion(bundleIdentifier);
 
         if (firstUnarchivedVersionCode > mostRecentPublishedVersionCode) {
             yield* Effect.logInfo(`${bundleIdentifier} is up to date at version ${mostRecentPublishedVersionCode}`);
