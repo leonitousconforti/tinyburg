@@ -248,9 +248,13 @@ export class GraphRepository extends Context.Service<GraphRepository>()(
              * has never been crawled, or never enrolled, still comes back with a
              * row saying so. The dashboard needs to render "not taking part"
              * just as much as it needs to render a circle.
+             *
+             * Only the visitor's own consent counts. A tower that moved to them
+             * may still have the previous owner's, and that one is neither theirs
+             * to withdraw nor a reason not to offer them to join.
              */
             const statusRows = SqlSchema.findAll({
-                Request: GamePlayerColumns,
+                Request: Schema.Struct({ ...GamePlayerColumns.fields, tinyburgUserId: Schema.String }),
                 Result: Schema.Struct({
                     game: GameId,
                     playerId: PlayerIdSchema,
@@ -259,7 +263,7 @@ export class GraphRepository extends Context.Service<GraphRepository>()(
                     consentedFriends: Schema.Int,
                     lastSuccessAt: Schema.NullOr(Schema.Date),
                 }),
-                execute: ({ games, playerIds }) => sql`
+                execute: ({ games, playerIds, tinyburgUserId }) => sql`
                     SELECT
                         requested.game AS game,
                         requested.player_id AS player_id,
@@ -271,23 +275,24 @@ export class GraphRepository extends Context.Service<GraphRepository>()(
                     LEFT JOIN consents c
                         ON c.game = requested.game
                         AND c.player_id = requested.player_id
+                        AND c.tinyburg_user_id = ${tinyburgUserId}
                         AND c.revoked_at IS NULL
                     LEFT JOIN crawl_state cs
-                        ON cs.game = requested.game AND cs.player_id = requested.player_id
+                        ON cs.game = c.game AND cs.player_id = c.player_id
                     LEFT JOIN LATERAL (
                         SELECT total_friends, consented_friends
                         FROM friend_counts
-                        WHERE game = requested.game AND player_id = requested.player_id
+                        WHERE game = c.game AND player_id = c.player_id
                         ORDER BY observed_at DESC
                         LIMIT 1
                     ) fc ON TRUE
                 `,
             });
 
-            const statusFor = (players: ReadonlyArray<GamePlayerRef>) => {
+            const statusFor = (tinyburgUserId: string, players: ReadonlyArray<GamePlayerRef>) => {
                 if (players.length === 0) return Effect.succeed([]);
                 const [games, playerIds] = columns(players);
-                return statusRows({ games, playerIds });
+                return statusRows({ games, playerIds, tinyburgUserId });
             };
 
             /**
