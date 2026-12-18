@@ -31,12 +31,23 @@ import {
 
 type Detail = typeof TradeDetail.Type;
 
+/** Where a trade stays once it gets there. */
+const finished: ReadonlySet<Trade["state"]> = new Set(["settled", "cancelled", "refunded", "expired", "failed"]);
+
 // QUERIES
 
+// Until it is finished, a trade moves on without this page: the treasury works
+// through it, and so does the other trader. A trade that never loaded is not
+// asked for again.
 export class GetTrade extends UiHttpApi.QueryService<GetTrade>()("tinyburg/GetTrade", {
     ...tradeEndpoint,
     endpoint: "GetTrade",
     staleTime: 0,
+    refetchInterval: (result) =>
+        Option.match(AsyncResult.value(result), {
+            onNone: () => undefined,
+            onSome: ({ trade }) => (finished.has(trade.state) ? undefined : "5 seconds"),
+        }),
 }) {}
 
 // COMMANDS
@@ -89,7 +100,7 @@ const TradeDetailPageDef = Html.component({
     model: S.Struct({
         notice: S.NullOr(Notice),
         problem: S.NullOr(Problem),
-        /** The tower to accept an open offer with, picked or typed. */
+        /** The tower to accept an open offer with, picked or typed. Empty until then. */
         acceptPlayerId: S.String,
     }),
     message: TradeDetailPageMessage,
@@ -202,6 +213,10 @@ const acceptPlayerPicker = TradeDetailPageDef.fragment((h, acceptPlayerId: strin
 });
 
 const actions = TradeDetailPageDef.fragment((h, msgs: TradesMessages, trade: Trade, acceptPlayerId: string) => {
+    // With a single tower there is nothing to pick.
+    const towers = AsyncResult.getOrElse(h.queries.towers, () => []);
+    const accepting = acceptPlayerId === "" && towers.length === 1 ? towers[0].playerId : acceptPlayerId;
+
     // One action at a time: while any of them runs, none can be started.
     const busy = h.isRunning(AcceptTrade) || h.isRunning(CancelTrade) || h.isRunning(ConfirmSplice);
 
@@ -238,8 +253,8 @@ const actions = TradeDetailPageDef.fragment((h, msgs: TradesMessages, trade: Tra
                       .class("flex flex-col gap-2")
                       .children(
                           h.span.class(labelClass).children(msgs.acceptPlayerLabel),
-                          acceptPlayerPicker(h, acceptPlayerId),
-                          acceptButton(acceptPlayerId)
+                          acceptPlayerPicker(h, accepting),
+                          acceptButton(accepting)
                       )),
         confirming &&
             (confirmed
@@ -282,46 +297,48 @@ export const TradeDetailPageNoDeps = TradeDetailPageDef.make({
         const { detail } = h.queries;
 
         const body = ({ ledger, legs, trade }: Detail) =>
-            h.div
-                .class("flex w-full max-w-2xl flex-col gap-6")
-                .children(
-                    h.h1.class("font-pixel text-dark-blue text-lg").children(parties(msgs, trade)),
-                    h.div
-                        .class("flex flex-wrap items-center gap-2")
-                        .children(stateChip(h, msgs, trade.state), mechanismChip(h, msgs, trade.mechanism)),
-                    notice !== null && banner(h, "notice", msgs.notices[notice]),
-                    problem !== null && banner(h, "problem", msgs.problems[problem]),
+            h.div.class("flex w-full max-w-2xl flex-col gap-6").children(
+                h.h1.class("font-pixel text-dark-blue text-lg").children(parties(msgs, trade)),
+                h.div
+                    .class("flex flex-wrap items-center gap-2")
+                    .children(stateChip(h, msgs, trade.state), mechanismChip(h, msgs, trade.mechanism)),
+                // What accepting or confirming said about the trade is old
+                // news once it is finished.
+                notice !== null &&
+                    (notice === "cancelled" || !finished.has(trade.state)) &&
+                    banner(h, "notice", msgs.notices[notice]),
+                problem !== null && banner(h, "problem", msgs.problems[problem]),
+                h.section
+                    .class(card)
+                    .children(
+                        h.div
+                            .class("font-mono flex flex-col gap-1 text-lg text-gray-600")
+                            .children(
+                                h.span(msgs.gives(itemSummary(msgs, trade.gives))),
+                                h.span(msgs.wants(itemSummary(msgs, trade.wants))),
+                                h.span(msgs.expires(longDate(language, trade.expiresAt))),
+                                trade.failureReason !== undefined &&
+                                    h.span.class("text-red-700").children(msgs.failureReason(trade.failureReason))
+                            )
+                    ),
+                actions(h, msgs, trade, acceptPlayerId),
+                legs.length > 0 &&
                     h.section
                         .class(card)
                         .children(
-                            h.div
-                                .class("font-mono flex flex-col gap-1 text-lg text-gray-600")
-                                .children(
-                                    h.span(msgs.gives(itemSummary(msgs, trade.gives))),
-                                    h.span(msgs.wants(itemSummary(msgs, trade.wants))),
-                                    h.span(msgs.expires(longDate(language, trade.expiresAt))),
-                                    trade.failureReason !== undefined &&
-                                        h.span.class("text-red-700").children(msgs.failureReason(trade.failureReason))
-                                )
+                            h.h2.class("font-pixel mb-4 text-lg text-gray-800").children(msgs.legsHeading),
+                            h.div.class("flex flex-col gap-3").children(legs.map((leg) => legRow(h, msgs, leg)))
                         ),
-                    actions(h, msgs, trade, acceptPlayerId),
-                    legs.length > 0 &&
-                        h.section
-                            .class(card)
-                            .children(
-                                h.h2.class("font-pixel mb-4 text-lg text-gray-800").children(msgs.legsHeading),
-                                h.div.class("flex flex-col gap-3").children(legs.map((leg) => legRow(h, msgs, leg)))
-                            ),
-                    ledger.length > 0 &&
-                        h.section
-                            .class(card)
-                            .children(
-                                h.h2.class("font-pixel mb-4 text-lg text-gray-800").children(msgs.historyHeading),
-                                h.div
-                                    .class("flex flex-col")
-                                    .children(ledger.map((entry, index) => historyRow(h, language, entry, index)))
-                            )
-                );
+                ledger.length > 0 &&
+                    h.section
+                        .class(card)
+                        .children(
+                            h.h2.class("font-pixel mb-4 text-lg text-gray-800").children(msgs.historyHeading),
+                            h.div
+                                .class("flex flex-col")
+                                .children(ledger.map((entry, index) => historyRow(h, language, entry, index)))
+                        )
+            );
 
         return h.div.class("relative z-10 flex min-h-screen flex-col items-center p-8 pt-24").children(
             appBackLink(h, "/trades", msgs.backToTrades),

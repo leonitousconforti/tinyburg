@@ -49,8 +49,9 @@ export const privacyView = <M>(h: Html.H<M>) =>
                     ]),
 
                     section(h, "Leaving", [
-                        "Withdrawing removes every record that mentions you: the connections, the history behind them, the counts, and the permission itself. The published views are refreshed as part of the same operation, so you disappear from exports too.",
+                        "Withdrawing removes every record that mentions you: the connections, the history behind them, the counts, and your consent itself. The published views are refreshed as part of the same operation, so you disappear from exports too.",
                         "Deletion runs as a durable job, which means it finishes even if something crashes partway through, and it records that it completed. It does not quietly half-happen.",
+                        "Our access to your Tinyburg account is for all of your towers at once, so it outlasts leaving with one of them. It ends when none of them is taking part and you sign out.",
                     ]),
 
                     section(h, "Who can act for you", [
