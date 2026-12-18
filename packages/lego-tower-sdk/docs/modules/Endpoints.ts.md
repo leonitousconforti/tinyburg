@@ -620,9 +620,9 @@ Since v1.0.0
 
 ## AuthenticatedPlayer
 
-An authenticated LEGO Tower player. The shared
-`NimblebitConfig.AuthenticatedPlayerSchema` limits ids to 5 chars and
-rejects LEGO Tower ids.
+An authenticated LEGO Tower player, with LEGO Tower's own {@link PlayerId}
+(up to 10 chars) instead of the shared
+`NimblebitConfig.AuthenticatedPlayerSchema` (up to 6).
 
 **Signature**
 
