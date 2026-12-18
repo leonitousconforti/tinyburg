@@ -9,7 +9,7 @@
  * property and array item sits on its own line. Bare ISO timestamps, which is
  * how {@link DateTimeSerializer} prints a `DateTime`, come back as
  * `DateTime.Utc`s. Two things the serializer changed are then undone: effect
- * `Result`s come back from `{ _id, _tag, value | failure }` records, and raw
+ * `Result`s come back from `{ _id, _tag, success | failure }` records, and raw
  * `$unknown` entries, whose keys came out sorted, are put back in file order,
  * which the encoder needs.
  *
@@ -69,7 +69,7 @@ const inFileOrder = (entries: Record<string, unknown>): Record<string, unknown> 
 /** Undoes what the serializer did to one object, once its contents are read. */
 const revive = (record: Record<string, unknown>): unknown => {
     if (record["_id"] === "Result") {
-        return record["_tag"] === "Success" ? Result.succeed(record["value"]) : Result.fail(record["failure"]);
+        return record["_tag"] === "Success" ? Result.succeed(record["success"]) : Result.fail(record["failure"]);
     }
     const raw = record["$unknown"];
     return isRecord(raw) ? { ...record, $unknown: inFileOrder(raw) } : record;
