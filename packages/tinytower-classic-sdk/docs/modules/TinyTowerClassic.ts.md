@@ -286,192 +286,193 @@ declare const social_pullFriendMeta: (
     readonly playerId: string & Brand<"PlayerId">
   } & { friendId: Schema.Schema.Type<typeof NimblebitConfig.PlayerIdSchema> }
 ) => Effect.Effect<
-  {
-    readonly vip: boolean
-    readonly doorman: {
-      readonly homeIndex: number
-      readonly workIndex: number
-      readonly placedDreamJob: boolean
-      readonly dreamJobIndex: number
-      readonly $unknown: {
-        readonly [x: string]: {
-          readonly value: string
-          readonly $locationMetadata: { readonly after: string | null | undefined }
+  | {
+      readonly vip: boolean
+      readonly doorman: {
+        readonly homeIndex: number
+        readonly workIndex: number
+        readonly placedDreamJob: boolean
+        readonly dreamJobIndex: number
+        readonly $unknown: {
+          readonly [x: string]: {
+            readonly value: string
+            readonly $locationMetadata: { readonly after: string | null | undefined }
+          }
         }
+        readonly attributes: {
+          readonly $unknown: ReadonlyArray<string>
+          readonly gender: "male" | "female"
+          readonly name: string
+          readonly birthday: readonly [number, number]
+          readonly designColors: {
+            readonly pantColor: { readonly r: number; readonly g: number; readonly b: number }
+            readonly shirtColor: { readonly r: number; readonly g: number; readonly b: number }
+            readonly skinColorIndex: number
+            readonly hairColorIndex: number
+            readonly shoeColorIndex: number
+          }
+          readonly accessories: {
+            readonly glasses: Result<number, number>
+            readonly hairAccessory: Result<number, number>
+            readonly tie: Result<
+              { readonly r: number; readonly g: number; readonly b: number },
+              { readonly r: number; readonly g: number; readonly b: number }
+            >
+            readonly earrings: Result<
+              { readonly r: number; readonly g: number; readonly b: number },
+              { readonly r: number; readonly g: number; readonly b: number }
+            >
+            readonly hat: Result<
+              {
+                readonly index: number
+                readonly gender: "male" | "female" | "bi"
+                readonly color: { readonly r: number; readonly g: number; readonly b: number }
+              },
+              { readonly index: number; readonly color: { readonly r: number; readonly g: number; readonly b: number } }
+            >
+          }
+          readonly skills: {
+            readonly food: number
+            readonly retail: number
+            readonly service: number
+            readonly creative: number
+            readonly recreation: number
+          }
+        }
+        readonly vip:
+          number | "None" | "Engineer" | "TravelAgent" | "Deliveryman" | "BigSpender" | "Celebrity" | "GiftBit"
+        readonly costume?: string | undefined
+        readonly customName?: string | undefined
+        readonly pet?:
+          | "bald_eagle"
+          | "bear"
+          | "bee"
+          | "chick"
+          | "chicken"
+          | "chipmunk"
+          | "christmas_rudolph"
+          | "deer"
+          | "egg"
+          | "elephant"
+          | "fox"
+          | "frog"
+          | "horse"
+          | "kangaroo"
+          | "monkey"
+          | "owl"
+          | "panda"
+          | "raccoon"
+          | "sheep"
+          | "snowman"
+          | "toucan"
+          | "unicorn"
+          | "robot"
+          | "ankylosaurus"
+          | "beaver"
+          | "butterfly_blue"
+          | "cactus"
+          | "cat"
+          | "camel"
+          | "capybara"
+          | "cockatoo"
+          | "cougar"
+          | "cow"
+          | "coyote"
+          | "crocodile"
+          | "dino_toy"
+          | "diplodocus"
+          | "direwolf"
+          | "dog"
+          | "dragon"
+          | "eagle"
+          | "echidna"
+          | "elk"
+          | "giraffe"
+          | "goat"
+          | "gorilla"
+          | "griffin"
+          | "hippo"
+          | "koala"
+          | "lemur"
+          | "lion"
+          | "mammoth"
+          | "moose"
+          | "muskox"
+          | "opossum"
+          | "otter"
+          | "penguin"
+          | "pika"
+          | "pig"
+          | "pigeon"
+          | "platypus"
+          | "polar_bear"
+          | "rabbit"
+          | "rat"
+          | "rhino"
+          | "rock"
+          | "rover"
+          | "seal"
+          | "skunk"
+          | "snake"
+          | "spider"
+          | "squirrel"
+          | "stegosaurus"
+          | "tiger"
+          | "tribble"
+          | "triceratops"
+          | "turtle"
+          | "tyrannosaur"
+          | "velociraptor"
+          | "walrus"
+          | "zebra"
+          | "black_panther"
+          | "chameleon"
+          | "duck"
+          | "chicks"
+          | "lamb"
+          | "crow"
+          | "iguana"
+          | "redpanda"
+          | "badger"
+          | "black_bear"
+          | "bluejay"
+          | "rattlesnake"
+          | "sloth"
+          | "thylacine"
+          | "ant_farm"
+          | "crab"
+          | "octopus"
+          | "sponge"
+          | "ibex"
+          | "porcupine"
+          | "bat"
+          | "dog_skeleton"
+          | "slime"
+          | "tentacle"
+          | "artic_fox"
+          | "saint_bernard"
+          | "husky"
+          | "box_pet"
+          | "elasmotherium"
+          | "lemming"
+          | "snow_leopard"
+          | "armadillo"
+          | "hyena"
+          | "kiwi"
+          | "vulture"
+          | "komodo"
+          | "turkey"
+          | "christmas_penguin"
+          | "cat_in_a_bag"
+          | undefined
       }
-      readonly attributes: {
-        readonly $unknown: ReadonlyArray<string>
-        readonly gender: "male" | "female"
-        readonly name: string
-        readonly birthday: readonly [number, number]
-        readonly designColors: {
-          readonly pantColor: { readonly r: number; readonly g: number; readonly b: number }
-          readonly shirtColor: { readonly r: number; readonly g: number; readonly b: number }
-          readonly skinColorIndex: number
-          readonly hairColorIndex: number
-          readonly shoeColorIndex: number
-        }
-        readonly accessories: {
-          readonly glasses: Result<number, number>
-          readonly hairAccessory: Result<number, number>
-          readonly tie: Result<
-            { readonly r: number; readonly g: number; readonly b: number },
-            { readonly r: number; readonly g: number; readonly b: number }
-          >
-          readonly earrings: Result<
-            { readonly r: number; readonly g: number; readonly b: number },
-            { readonly r: number; readonly g: number; readonly b: number }
-          >
-          readonly hat: Result<
-            {
-              readonly index: number
-              readonly gender: "male" | "female" | "bi"
-              readonly color: { readonly r: number; readonly g: number; readonly b: number }
-            },
-            { readonly index: number; readonly color: { readonly r: number; readonly g: number; readonly b: number } }
-          >
-        }
-        readonly skills: {
-          readonly food: number
-          readonly retail: number
-          readonly service: number
-          readonly creative: number
-          readonly recreation: number
-        }
-      }
-      readonly vip:
-        number | "None" | "Engineer" | "TravelAgent" | "Deliveryman" | "BigSpender" | "Celebrity" | "GiftBit"
-      readonly costume?: string | undefined
-      readonly customName?: string | undefined
-      readonly pet?:
-        | "bald_eagle"
-        | "bear"
-        | "bee"
-        | "chick"
-        | "chicken"
-        | "christmas_rudolph"
-        | "egg"
-        | "elephant"
-        | "frog"
-        | "horse"
-        | "kangaroo"
-        | "monkey"
-        | "panda"
-        | "raccoon"
-        | "sheep"
-        | "snowman"
-        | "toucan"
-        | "unicorn"
-        | "robot"
-        | "ankylosaurus"
-        | "beaver"
-        | "butterfly_blue"
-        | "cactus"
-        | "cat"
-        | "camel"
-        | "capybara"
-        | "chipmunk"
-        | "cockatoo"
-        | "cougar"
-        | "cow"
-        | "coyote"
-        | "crocodile"
-        | "dino_toy"
-        | "diplodocus"
-        | "direwolf"
-        | "dog"
-        | "dragon"
-        | "eagle"
-        | "echidna"
-        | "elk"
-        | "fox"
-        | "giraffe"
-        | "goat"
-        | "gorilla"
-        | "griffin"
-        | "hippo"
-        | "koala"
-        | "lemur"
-        | "lion"
-        | "mammoth"
-        | "moose"
-        | "muskox"
-        | "opossum"
-        | "otter"
-        | "owl"
-        | "penguin"
-        | "pika"
-        | "pig"
-        | "pigeon"
-        | "platypus"
-        | "polar_bear"
-        | "rabbit"
-        | "rat"
-        | "rhino"
-        | "rock"
-        | "rover"
-        | "seal"
-        | "skunk"
-        | "snake"
-        | "spider"
-        | "squirrel"
-        | "stegosaurus"
-        | "tiger"
-        | "tribble"
-        | "triceratops"
-        | "turtle"
-        | "tyrannosaur"
-        | "velociraptor"
-        | "walrus"
-        | "zebra"
-        | "black_panther"
-        | "chameleon"
-        | "duck"
-        | "chicks"
-        | "lamb"
-        | "crow"
-        | "iguana"
-        | "redpanda"
-        | "badger"
-        | "black_bear"
-        | "bluejay"
-        | "rattlesnake"
-        | "sloth"
-        | "thylacine"
-        | "ant_farm"
-        | "crab"
-        | "octopus"
-        | "sponge"
-        | "ibex"
-        | "porcupine"
-        | "bat"
-        | "dog_skeleton"
-        | "slime"
-        | "tentacle"
-        | "artic_fox"
-        | "saint_bernard"
-        | "husky"
-        | "box_pet"
-        | "elasmotherium"
-        | "lemming"
-        | "snow_leopard"
-        | "armadillo"
-        | "hyena"
-        | "kiwi"
-        | "vulture"
-        | "komodo"
-        | "turkey"
-        | "deer"
-        | "christmas_penguin"
-        | "cat_in_a_bag"
-        | undefined
+      readonly stories: number
+      readonly maxGold: number
+      readonly requestedFloorId: number
+      readonly ts: string
+      readonly bitbook?: string | undefined
     }
-    readonly stories: number
-    readonly maxGold: number
-    readonly requestedFloorId: number
-    readonly ts: string
-    readonly bitbook?: string | undefined
-  },
+  | undefined,
   NimblebitError | Forbidden | BadRequest | Unauthorized | InternalServerError | Schema.SchemaError | HttpClientError,
   NimblebitAuth.NimblebitAuth | HttpClient.HttpClient
 >

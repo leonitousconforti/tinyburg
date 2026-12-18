@@ -40,7 +40,7 @@ const program = Effect.gen(function* () {
             friendId: bitizenGift.from,
         });
 
-        if (friendMeta.requestedFloorId !== -1) {
+        if (friendMeta !== undefined && friendMeta.requestedFloorId !== -1) {
             mutableBitizen.dreamJobIndex = friendMeta.requestedFloorId;
         }
 
