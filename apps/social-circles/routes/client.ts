@@ -1,17 +1,17 @@
-import { Config } from "effect";
+import { Layer } from "effect";
+import { FetchHttpClient } from "effect/http";
 
 import * as ServerRendering from "@tinyburg/shared-ui/ServerRendering";
 
-import { redirectUri } from "../services/tinyburg.ts";
+import { App } from "../client/App.ts";
+import { AppRoute } from "../client/routes.ts";
 
 /**
- * The foldkit app: built assets from dist/client, and every other GET (the
+ * The Effect UI app: built assets from dist/client, and every other GET (the
  * client-side routes) rendered on the server and hydrated in the browser.
- *
- * The app is served from the origin tinyburg sends the sign in back to, so
- * that is the origin request urls are resolved against.
  */
 export const ClientRoutesLive = ServerRendering.layer({
+    app: App,
+    routes: AppRoute,
     dist: new URL("../dist/", import.meta.url),
-    origin: Config.map(redirectUri, (uri) => new URL(uri).origin),
-});
+}).pipe(Layer.provide(FetchHttpClient.layer));

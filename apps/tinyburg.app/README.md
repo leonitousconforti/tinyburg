@@ -1,9 +1,9 @@
 # tinyburg.app
 
-A [foldkit](https://foldkit.dev) app served by an Effect http server, which renders each page on the server for the browser to hydrate.
+An [Effect UI](https://ui.effect.website) app served by an Effect http server, which renders each page on the server for the browser to hydrate.
 
-- `client/` is the foldkit SPA: one Model, one update function, routes parsed with `Route` combinators, and side effects as Commands. Data comes from the server through an `HttpApiClient` derived from the shared api spec.
-- `server/` is the Effect http server: OAuth login/callback routes for Google and Discord (the app's own sign-in), the "Sign in with Tinyburg" OIDC provider built on [`@yielded/auth`](https://yielded.dev/auth/)'s OAuth server, session cookies backed by Postgres, the `TinyburgApi` HttpApi implementation, and the built client: its assets as files, and every other GET rendered by `client/entry.server.ts` (through `ServerRendering` in shared-ui).
+- `client/` is the Effect UI SPA: `App.ts` is the root component, each page is a component of its own, and `routes.ts` declares the urls. Data comes from the server through an `HttpApiClient` derived from the shared api spec.
+- `server/` is the Effect http server: OAuth login/callback routes for Google and Discord (the app's own sign-in), the "Sign in with Tinyburg" OIDC provider built on [`@yielded/auth`](https://yielded.dev/auth/)'s OAuth server, session cookies backed by Postgres, the `TinyburgApi` HttpApi implementation, and the built client: its assets as files, and every other GET rendered from `client/App.ts` (through `ServerRendering` in shared-ui).
 - `domain/` and `migrations/` are the repositories, models, and Postgres migrations.
 
 ## The OIDC provider
@@ -117,16 +117,16 @@ fails on `CREATE EXTENSION`. The dev stack configures both in `nix/dev.nix`.
 
 ## The consent screen
 
-`/oauth/tinyburg/authorize` renders `server/pages/consent.ts`, a Foldkit view
-rendered to a string on the server, through the OAuth server's
+`/oauth/tinyburg/authorize` renders `server/pages/consent.ts`, an Effect UI
+view rendered to a string on the server, through the OAuth server's
 `ConsentRenderer`. It has to be server-rendered rather than a SPA
 route, because during a third-party authorization the browser holds no access
 token for the SPA to authenticate with - only the provider session cookie the
 page runs on.
 
-It is rendered statically (`isHydratable: false`): approving is a plain
+Nothing takes it over in the browser: approving is a plain
 `<form method="post">` with two submit buttons, so the page ships no
-JavaScript, no hydration stamp and no client bundle, and works identically with
+JavaScript, no render state and no client bundle, and works identically with
 scripting off. The reason it is a view rather than a template string is
 escaping - the page prints a client name and a redirect host that whoever
 registered the client chose, to a visitor who is one click from granting a

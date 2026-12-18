@@ -1,307 +1,213 @@
-import { Array as Arr, Effect, Match, Option, Result, Schema as S } from "effect";
+import { Array as Arr, Effect, Layer, Option, Schema as S } from "effect";
+import { HttpApiClientError } from "effect/http-api";
+import { AsyncResult } from "effect/reactivity";
+import { Command, Component, Query, UiHttpApi, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-import type { Message as AppMessage } from "../main.ts";
 import type { TowersMessages } from "../messages/types.ts";
-import type { Html, HtmlBuilder } from "foldkit/html";
 
 import { PlayerIdSchema } from "@tinyburg/nimblebit-sdk/NimblebitConfig";
 import { Language, longDate } from "@tinyburg/shared-ui/Internationalization";
-import { AsyncData, Command } from "foldkit";
-import { defineMessageUnion } from "foldkit/message";
-import { modifyFields } from "foldkit/struct";
+import { onSignedOut } from "@tinyburg/shared-ui/Requests";
 
-import { Circle, CircleGraph, TowerStatus } from "../../shared/api.ts";
-import { GameCatalogEntry, type GameId, GameIds, gamePlayerKey } from "../../shared/games.ts";
-import { Self, type SessionInfo } from "../backend.ts";
+import { Circle, SelfServiceApi, type TowerStatus } from "../../shared/api.ts";
+import { GameId, GameIds, gamePlayerKey } from "../../shared/games.ts";
+import { Self } from "../backend.ts";
 import { messagesFor } from "../messages/index.ts";
 import { banner, card, dangerButton, primaryButton, quietButton } from "../ui/chrome.ts";
 import { GraphLayout, forceGraphLegend, forceGraphView, layout } from "../ui/forceGraph.ts";
 
-type Tower = typeof TowerStatus.Type;
-
 /** Which tower a message is about. A friend code alone would be ambiguous. */
-const TowerRef = S.Struct({ game: S.Literals(GameIds), playerId: PlayerIdSchema });
+const TowerRef = S.Struct({ game: GameId, playerId: PlayerIdSchema });
 type TowerRef = typeof TowerRef.Type;
 
-// MODEL
+const isFor = (tower: TowerRef, other: TowerRef | null): boolean =>
+    other !== null && gamePlayerKey(tower) === gamePlayerKey(other);
 
-export const Towers = AsyncData.Schema(S.Array(TowerStatus), S.String);
+// QUERIES
 
-export const TowersModel = S.Struct({
-    towers: Towers.schema,
+// Every read but the game catalog is stale at once. The page is entered again
+// after a crawl may have landed, and they are cheap: what is held shows while
+// it is refetched.
 
-    /**
-     * The game catalog, served rather than bundled. Names come from here, as
-     * does whether a game can be joined at all.
-     */
-    games: S.Array(GameCatalogEntry),
+const endpoint = { api: SelfServiceApi, client: Self, group: "SelfServiceGroup" } as const;
 
-    /**
-     * The laid-out graph. Held rather than derived in the view because the
-     * layout is a few hundred iterations of a force simulation, and a render
-     * must not pay for that.
-     */
-    graph: S.Option(GraphLayout),
+export class GetTowers extends UiHttpApi.QueryService<GetTowers>()("social-circles/GetTowers", {
+    ...endpoint,
+    endpoint: "towers",
+    staleTime: 0,
+}) {}
 
-    // The row currently mid-request, by tower key, so only its own button says so.
-    busy: S.Option(S.String),
-    notice: S.Option(S.String),
-    problem: S.Option(S.String),
+/**
+ * The game catalog, served rather than bundled. Names come from here, as does
+ * whether a game can be joined at all.
+ */
+export class GetGames extends UiHttpApi.QueryService<GetGames>()("social-circles/GetGames", {
+    ...endpoint,
+    endpoint: "games",
+    staleTime: "Infinity",
+}) {}
+
+/**
+ * The laid-out graph. Laid out where it is fetched rather than in the view,
+ * because the layout is a few hundred iterations of a force simulation, and a
+ * render must not pay for that.
+ */
+export class GetGraph extends Query.Service<GetGraph>()("social-circles/GetGraph", {
+    success: GraphLayout,
+    error: UiHttpApi.schemas({ ...endpoint, endpoint: "graph" }).error,
+    staleTime: 0,
+}) {
+    static readonly layer = this.toLayer(
+        Effect.map(
+            Self,
+            (self) => () =>
+                self.SelfServiceGroup.graph().pipe(
+                    Effect.map(({ edges, nodes }) => layout(nodes, edges, GameIds)),
+                    HttpApiClientError.wrap
+                )
+        )
+    );
+}
+
+// COMMANDS
+
+// The towers and the graph are what taking part changes, so either action
+// refetches both.
+
+export class Enroll extends UiHttpApi.CommandService<Enroll>()("social-circles/Enroll", {
+    ...endpoint,
+    endpoint: "enroll",
+    runGroup: ["params"],
+    invalidates: () => [GetTowers, GetGraph],
+}) {}
+
+export class OpenCircle extends UiHttpApi.CommandService<OpenCircle>()("social-circles/OpenCircle", {
+    ...endpoint,
+    endpoint: "circle",
+    runGroup: ["params"],
+}) {}
+
+export class Withdraw extends UiHttpApi.CommandService<Withdraw>()("social-circles/Withdraw", {
+    ...endpoint,
+    endpoint: "withdraw",
+    runGroup: ["params"],
+    invalidates: () => [GetTowers, GetGraph],
+}) {}
+
+// COMPONENT
+
+const TowersPageModel = S.Struct({
+    notice: S.NullOr(S.String),
+    problem: S.NullOr(S.String),
 
     // Withdrawing takes two clicks: the first arms the button, the second acts.
     // Erasure is not undoable, so it should not be one stray tap away.
-    armedWithdraw: S.Option(S.String),
+    armedWithdraw: S.NullOr(TowerRef),
 
     // The circle currently expanded, if any.
-    circle: S.Option(Circle),
+    circle: S.NullOr(Circle),
 });
-export type TowersModel = typeof TowersModel.Type;
+type TowersPageModel = typeof TowersPageModel.Type;
 
-export const initialTowers: TowersModel = {
-    towers: Towers.Idle(),
-    games: [],
-    graph: Option.none(),
-    busy: Option.none(),
-    notice: Option.none(),
-    problem: Option.none(),
-    armedWithdraw: Option.none(),
-    circle: Option.none(),
-};
+const Problem = S.Literals(["enrollForbidden", "withdrawNotFound", "actionFailed"]);
 
-/** The page as entered: held data stays, transient row state clears. */
-export const enterTowers = (previous: TowersModel): TowersModel =>
-    modifyFields(previous, {
-        busy: Option.none,
-        notice: Option.none,
-        problem: Option.none,
-        armedWithdraw: Option.none,
-    });
-
-// MESSAGE
-
-/**
- * Everything this page can say.
- *
- * `defineMessageUnion` declares the union and its constructors together, so a
- * variant cannot be added without joining the union or removed while something
- * still matches on it.
- */
-export const TowersMessage = defineMessageUnion({
-    SettledTowers: { result: S.Result(S.Array(TowerStatus), S.String) },
-    SettledGames: { games: S.Array(GameCatalogEntry) },
-    SettledGraph: { graph: CircleGraph },
-
+export const TowersPageMessage = UiSchema.TaggedEnum({
     ClickedEnroll: { tower: TowerRef },
-    CompletedEnroll: { crawled: S.Boolean },
-
+    SucceededEnroll: { crawled: S.Boolean },
     ClickedWithdraw: { tower: TowerRef },
-    CompletedWithdraw: { eventsRemoved: S.Finite },
+    SucceededWithdraw: { eventsRemoved: S.Finite },
+    FailedAction: { problem: Problem },
 
     ClickedCircle: { tower: TowerRef },
-    SettledCircle: { circle: Circle },
+    SucceededCircle: { circle: Circle },
     ClickedHideCircle: {},
 
-    FailedAction: { message: S.String },
-
     /** The session ended somewhere else while this page was open. */
-    SignedOutElsewhere: {},
-});
-export type TowersMessage = typeof TowersMessage.Type;
-
-// COMMAND
-
-// Commands and update put text into the model, so they are handed the page's
-// language (the Flags the server negotiated) to resolve it in.
-const towersMsgs = (language: Language): TowersMessages => messagesFor(language).towers;
-
-export const FetchTowers = Command.define("FetchTowers", {
-    args: { language: Language },
-    messages: [TowersMessage.SettledTowers, TowersMessage.SignedOutElsewhere],
-    execute: ({ language }) =>
-        Effect.gen(function* () {
-            const self = yield* Self;
-            const towers = yield* self.SelfServiceGroup.towers();
-            return TowersMessage.SettledTowers({ result: Result.succeed(towers) });
-        }).pipe(
-            Effect.catchTag("Unauthorized", () => Effect.succeed(TowersMessage.SignedOutElsewhere())),
-            Effect.catch(() =>
-                Effect.succeed(TowersMessage.SettledTowers({ result: Result.fail(towersMsgs(language).loadFailed) }))
-            )
-        ),
+    FoundSignedOut: {},
 });
 
-/**
- * The catalog. Failure is deliberately quiet: without it the page falls back to
- * raw game ids, which is worse but still usable, and a banner about it would
- * push aside problems the visitor can actually act on.
- */
-export const FetchGames = Command.define("FetchGames", {
-    messages: [TowersMessage.SettledGames],
-    execute: Effect.gen(function* () {
-        const self = yield* Self;
-        return TowersMessage.SettledGames({ games: yield* self.SelfServiceGroup.games() });
-    }).pipe(Effect.catch(() => Effect.succeed(TowersMessage.SettledGames({ games: [] })))),
+export const TowersPageEvents = UiSchema.TaggedEnum({ SignedOutElsewhere: {} });
+
+const TowersPageDef = Html.component({
+    name: "TowersPage",
+    props: S.Struct({ language: Language, displayName: S.Option(S.String) }),
+    model: TowersPageModel,
+    message: TowersPageMessage,
+    events: TowersPageEvents,
+    queries: {
+        towers: {
+            query: GetTowers,
+            args: () => ({}),
+            onChange: onSignedOut(TowersPageMessage.FoundSignedOut),
+        },
+        games: { query: GetGames, args: () => ({}) },
+        graph: { query: GetGraph, args: () => ({}) },
+    },
 });
-
-export const FetchGraph = Command.define("FetchGraph", {
-    messages: [TowersMessage.SettledGraph],
-    execute: Effect.gen(function* () {
-        const self = yield* Self;
-        return TowersMessage.SettledGraph({ graph: yield* self.SelfServiceGroup.graph() });
-    }).pipe(Effect.catch(() => Effect.succeed(TowersMessage.SettledGraph({ graph: { nodes: [], edges: [] } })))),
-});
-
-const Enroll = Command.define("Enroll", {
-    args: { tower: TowerRef, language: Language },
-    messages: [TowersMessage.CompletedEnroll, TowersMessage.FailedAction, TowersMessage.SignedOutElsewhere],
-    execute: ({ language, tower }) =>
-        Effect.gen(function* () {
-            const self = yield* Self;
-            const result = yield* self.SelfServiceGroup.enroll({ params: tower });
-            return TowersMessage.CompletedEnroll({ crawled: result.crawled });
-        }).pipe(
-            Effect.catchTag("Unauthorized", () => Effect.succeed(TowersMessage.SignedOutElsewhere())),
-            Effect.catchTag("Forbidden", () =>
-                Effect.succeed(TowersMessage.FailedAction({ message: towersMsgs(language).enrollForbidden }))
-            ),
-            Effect.catch(() =>
-                Effect.succeed(TowersMessage.FailedAction({ message: towersMsgs(language).actionFailed }))
-            )
-        ),
-});
-
-const Withdraw = Command.define("Withdraw", {
-    args: { tower: TowerRef, language: Language },
-    messages: [TowersMessage.CompletedWithdraw, TowersMessage.FailedAction, TowersMessage.SignedOutElsewhere],
-    execute: ({ language, tower }) =>
-        Effect.gen(function* () {
-            const self = yield* Self;
-            const receipt = yield* self.SelfServiceGroup.withdraw({ params: tower });
-            return TowersMessage.CompletedWithdraw({ eventsRemoved: receipt.eventsRemoved });
-        }).pipe(
-            Effect.catchTag("Unauthorized", () => Effect.succeed(TowersMessage.SignedOutElsewhere())),
-            Effect.catchTag("NotFound", () =>
-                Effect.succeed(TowersMessage.FailedAction({ message: towersMsgs(language).withdrawNotFound }))
-            ),
-            Effect.catch(() =>
-                Effect.succeed(TowersMessage.FailedAction({ message: towersMsgs(language).actionFailed }))
-            )
-        ),
-});
-
-const FetchCircle = Command.define("FetchCircle", {
-    args: { tower: TowerRef, language: Language },
-    messages: [TowersMessage.SettledCircle, TowersMessage.FailedAction, TowersMessage.SignedOutElsewhere],
-    execute: ({ language, tower }) =>
-        Effect.gen(function* () {
-            const self = yield* Self;
-            const circle = yield* self.SelfServiceGroup.circle({ params: tower });
-            return TowersMessage.SettledCircle({ circle });
-        }).pipe(
-            Effect.catchTag("Unauthorized", () => Effect.succeed(TowersMessage.SignedOutElsewhere())),
-            Effect.catch(() =>
-                Effect.succeed(TowersMessage.FailedAction({ message: towersMsgs(language).actionFailed }))
-            )
-        ),
-});
-
-// UPDATE
-
-type TowersStep = readonly [TowersModel, ReadonlyArray<Command.Command<TowersMessage, never, Self>>];
 
 /** Starting an action clears whatever the last one had to say about itself. */
-const starting = (model: TowersModel, busy: TowerRef): TowersModel =>
-    modifyFields(model, {
-        busy: () => Option.some(gamePlayerKey(busy)),
-        notice: Option.none,
-        problem: Option.none,
-        armedWithdraw: Option.none,
-    });
+const starting = TowersPageDef.update(($) => $.evolve({ notice: null, problem: null, armedWithdraw: null }));
 
-const refetch = (model: TowersModel): TowersModel =>
-    modifyFields(model, { towers: (towers) => Option.getOrElse(AsyncData.revalidate(towers), () => towers) });
-
-export const updateTowers = (model: TowersModel, message: TowersMessage, language: Language): TowersStep =>
-    Match.value(message).pipe(
-        Match.withReturnType<TowersStep>(),
-        Match.tagsExhaustive({
-            SettledTowers: ({ result }) => [
-                modifyFields(model, { towers: AsyncData.settle(result), busy: Option.none }),
-                [],
-            ],
-
-            SettledGames: ({ games }) => [modifyFields(model, { games: () => games }), []],
-
-            // The layout runs here, once per answer, rather than in the view.
-            SettledGraph: ({ graph }) => [
-                modifyFields(model, {
-                    graph: () =>
-                        graph.nodes.length === 0
-                            ? Option.none()
-                            : Option.some(layout(graph.nodes, graph.edges, GameIds)),
-                }),
-                [],
-            ],
-
-            ClickedEnroll: ({ tower }) => [starting(model, tower), [Enroll({ tower, language })]],
-
-            CompletedEnroll: ({ crawled }) => [
-                modifyFields(refetch(model), {
-                    busy: Option.none,
-                    notice: () =>
-                        Option.some(
-                            crawled ? towersMsgs(language).enrolledCrawled : towersMsgs(language).enrolledPending
-                        ),
-                }),
-                [FetchTowers({ language }), FetchGraph()],
-            ],
-
-            // First click arms, second acts. The armed state is per row, so
-            // arming one and clicking another does not delete the wrong tower.
-            ClickedWithdraw: ({ tower }) =>
-                Option.contains(model.armedWithdraw, gamePlayerKey(tower))
-                    ? [starting(model, tower), [Withdraw({ tower, language })]]
-                    : [
-                          modifyFields(model, {
-                              armedWithdraw: () => Option.some(gamePlayerKey(tower)),
-                              problem: Option.none,
+const clickedEnroll = TowersPageDef.update("ClickedEnroll", ($, { tower }) =>
+    $.combine(starting).run(
+        Enroll.make({ params: tower }).pipe(
+            Command.match({
+                onSuccess: ({ crawled }) => TowersPageMessage.SucceededEnroll({ crawled }),
+                onFailure: (error) =>
+                    error._tag === "Unauthorized"
+                        ? TowersPageMessage.FoundSignedOut()
+                        : TowersPageMessage.FailedAction({
+                              problem: error._tag === "Forbidden" ? "enrollForbidden" : "actionFailed",
                           }),
-                          [],
-                      ],
+            })
+        )
+    )
+);
 
-            CompletedWithdraw: ({ eventsRemoved }) => [
-                modifyFields(refetch(model), {
-                    busy: Option.none,
-                    circle: Option.none,
-                    notice: () => Option.some(towersMsgs(language).withdrawn(eventsRemoved)),
-                }),
-                [FetchTowers({ language }), FetchGraph()],
-            ],
+// First click arms, second acts. The armed state is per row, so arming one and
+// clicking another does not delete the wrong tower.
+const clickedWithdraw = TowersPageDef.update("ClickedWithdraw", ($, { tower }) =>
+    isFor(tower, $.model.armedWithdraw)
+        ? $.combine(starting).run(
+              Withdraw.make({ params: tower }).pipe(
+                  Command.match({
+                      onSuccess: ({ eventsRemoved }) => TowersPageMessage.SucceededWithdraw({ eventsRemoved }),
+                      onFailure: (error) =>
+                          error._tag === "Unauthorized"
+                              ? TowersPageMessage.FoundSignedOut()
+                              : TowersPageMessage.FailedAction({
+                                    problem: error._tag === "NotFound" ? "withdrawNotFound" : "actionFailed",
+                                }),
+                  })
+              )
+          )
+        : $.evolve({ armedWithdraw: tower, problem: null })
+);
 
-            ClickedCircle: ({ tower }) => [starting(model, tower), [FetchCircle({ tower, language })]],
-            SettledCircle: ({ circle }) => [
-                modifyFields(model, { circle: () => Option.some(circle), busy: Option.none }),
-                [],
-            ],
-            ClickedHideCircle: () => [modifyFields(model, { circle: Option.none }), []],
-
-            FailedAction: ({ message }) => [
-                modifyFields(model, { busy: Option.none, problem: () => Option.some(message) }),
-                [],
-            ],
-
-            // Handled by main.ts, which owns navigation.
-            SignedOutElsewhere: () => [modifyFields(model, { busy: Option.none }), []],
-        })
-    );
+const clickedCircle = TowersPageDef.update("ClickedCircle", ($, { tower }) =>
+    $.combine(starting).run(
+        OpenCircle.make({ params: tower }).pipe(
+            Command.match({
+                onSuccess: (circle) => TowersPageMessage.SucceededCircle({ circle }),
+                onFailure: (error) =>
+                    error._tag === "Unauthorized"
+                        ? TowersPageMessage.FoundSignedOut()
+                        : TowersPageMessage.FailedAction({ problem: "actionFailed" }),
+            })
+        )
+    )
+);
 
 // VIEW
 
 /** What to call a game. Falls back to the raw id if the catalog did not load. */
-const nameOf = (model: TowersModel, game: GameId): string =>
-    model.games.find((entry) => entry.id === game)?.name ?? game;
+const nameOf = TowersPageDef.fragment(
+    (h, game: GameId): string =>
+        AsyncResult.getOrElse(h.queries.games, () => []).find((entry) => entry.id === game)?.name ?? game
+);
 
-const formatLastCrawled = (msgs: TowersMessages, language: Language, tower: Tower): string =>
+const formatLastCrawled = (msgs: TowersMessages, language: Language, tower: TowerStatus): string =>
     Option.match(tower.lastCrawledAt, {
         onNone: () => msgs.notReadYet,
         onSome: (when) => msgs.lastRead(longDate(language, when)),
@@ -314,140 +220,103 @@ const formatLastCrawled = (msgs: TowersMessages, language: Language, tower: Towe
  * "we kept 4 of your 27 friends" is the single most honest thing the study can
  * say about what its data actually is.
  */
-const samplingLine = (h: HtmlBuilder<AppMessage>, msgs: TowersMessages, language: Language, tower: Tower): Html =>
-    h.p(
-        [h.Class("font-mono text-base text-gray-500")],
-        [
+const samplingLine = TowersPageDef.fragment((h, msgs: TowersMessages, tower: TowerStatus) => {
+    const lastCrawled = formatLastCrawled(msgs, h.props.language, tower);
+    return h.p
+        .class("font-mono text-base text-gray-500")
+        .children(
             tower.totalFriends === 0
-                ? msgs.inTheStudy(formatLastCrawled(msgs, language, tower))
-                : msgs.circleSummary(tower.circleSize, tower.totalFriends, formatLastCrawled(msgs, language, tower)),
-        ]
-    );
+                ? msgs.inTheStudy(lastCrawled)
+                : msgs.circleSummary(tower.circleSize, tower.totalFriends, lastCrawled)
+        );
+});
 
-const circleList = (h: HtmlBuilder<AppMessage>, msgs: TowersMessages, circle: typeof Circle.Type): Html =>
-    h.div(
-        [h.Class("mt-3 rounded-lg border-2 border-gray-200 bg-white p-4")],
-        [
-            h.div(
-                [h.Class("mb-3 flex items-center justify-between gap-3")],
-                [
-                    h.h3([h.Class("font-pixel text-[0.7rem] text-gray-800")], [msgs.yourCircle]),
-                    h.button(
-                        [h.Type("button"), h.Class(quietButton), h.OnClick(TowersMessage.ClickedHideCircle())],
-                        [msgs.hide]
-                    ),
-                ]
-            ),
+const circleList = TowersPageDef.fragment((h, msgs: TowersMessages, circle: Circle) =>
+    h.div
+        .class("mt-3 rounded-lg border-2 border-gray-200 bg-white p-4")
+        .children(
+            h.div
+                .class("mb-3 flex items-center justify-between gap-3")
+                .children(
+                    h.h3.class("font-pixel text-[0.7rem] text-gray-800").children(msgs.yourCircle),
+                    h.button
+                        .class(quietButton)
+                        .attr("type", "button")
+                        .on("click", TowersPageMessage.ClickedHideCircle())
+                        .children(msgs.hide)
+                ),
             circle.friends.length === 0
-                ? h.p([h.Class("font-mono text-lg text-gray-600")], [msgs.emptyCircle])
-                : h.div(
-                      [h.Class("flex flex-wrap gap-2")],
-                      circle.friends.map((friend) =>
-                          h.span(
-                              [
-                                  h.Class(
+                ? h.p.class("font-mono text-lg text-gray-600").children(msgs.emptyCircle)
+                : h.div
+                      .class("flex flex-wrap gap-2")
+                      .children(
+                          circle.friends.map((friend) =>
+                              h.span
+                                  .class(
                                       "font-mono border-sky-blue bg-sky-light/30 text-sky-dark rounded border-2 px-2 py-1 text-lg"
-                                  ),
-                              ],
-                              [friend]
+                                  )
+                                  .children(friend)
                           )
                       )
-                  ),
-        ]
-    );
+        )
+);
 
-const towerRow = (
-    h: HtmlBuilder<AppMessage>,
-    msgs: TowersMessages,
-    language: Language,
-    tower: Tower,
-    model: TowersModel
-): Html => {
-    const key = gamePlayerKey(tower);
-    const busy = Option.contains(model.busy, key);
-    const armed = Option.contains(model.armedWithdraw, key);
-    const showingCircle = Option.match(model.circle, {
-        onNone: () => false,
-        onSome: (circle) => circle.game === tower.game && circle.playerId === tower.playerId,
-    });
+const towerRow = TowersPageDef.fragment((h, msgs: TowersMessages, model: TowersPageModel, status: TowerStatus) => {
+    const tower: TowerRef = { game: status.game, playerId: status.playerId };
+    const joining = h.isRunning(Enroll, { params: tower });
+    const busy = joining || h.isRunning(Withdraw, { params: tower }) || h.isRunning(OpenCircle, { params: tower });
 
-    return h.div(
-        [h.Class("flex flex-col gap-3 rounded-lg border-2 border-gray-200 bg-white/70 p-4")],
-        [
-            h.div(
-                [h.Class("flex flex-wrap items-center justify-between gap-3")],
-                [
-                    h.span([h.Class("font-pixel text-[0.8rem] text-gray-800")], [tower.playerId]),
-                    tower.enrolled
-                        ? h.span(
-                              [
-                                  h.Class(
-                                      "font-mono rounded border-2 border-green-300 bg-green-50 px-2 py-1 text-base text-green-700"
-                                  ),
-                              ],
-                              [msgs.takingPart]
+    return h.div.class("flex flex-col gap-3 rounded-lg border-2 border-gray-200 bg-white/70 p-4").children(
+        h.div
+            .class("flex flex-wrap items-center justify-between gap-3")
+            .children(
+                h.span.class("font-pixel text-[0.8rem] text-gray-800").children(status.playerId),
+                status.enrolled
+                    ? h.span
+                          .class(
+                              "font-mono rounded border-2 border-green-300 bg-green-50 px-2 py-1 text-base text-green-700"
                           )
-                        : h.span(
-                              [
-                                  h.Class(
-                                      "font-mono rounded border-2 border-gray-300 bg-gray-50 px-2 py-1 text-base text-gray-600"
-                                  ),
-                              ],
-                              [msgs.notTakingPart]
-                          ),
-                ]
+                          .children(msgs.takingPart)
+                    : h.span
+                          .class(
+                              "font-mono rounded border-2 border-gray-300 bg-gray-50 px-2 py-1 text-base text-gray-600"
+                          )
+                          .children(msgs.notTakingPart)
             ),
 
-            tower.enrolled
-                ? samplingLine(h, msgs, language, tower)
-                : h.p([h.Class("font-mono text-base text-gray-500")], [msgs.joiningShares]),
+        status.enrolled
+            ? samplingLine(h, msgs, status)
+            : h.p.class("font-mono text-base text-gray-500").children(msgs.joiningShares),
 
-            h.div(
-                [h.Class("flex flex-wrap gap-2")],
-                tower.enrolled
-                    ? [
-                          h.button(
-                              [
-                                  h.Type("button"),
-                                  h.Class(primaryButton),
-                                  h.Disabled(busy),
-                                  h.OnClick(TowersMessage.ClickedCircle({ tower })),
-                              ],
-                              [busy ? "..." : msgs.seeMyCircle]
+        h.div.class("flex flex-wrap gap-2").children(
+            status.enrolled
+                ? [
+                      h.button
+                          .class(primaryButton)
+                          .attr("type", "button")
+                          .disabled(busy)
+                          .on("click", TowersPageMessage.ClickedCircle({ tower }))
+                          .children(busy ? "..." : msgs.seeMyCircle),
+                      h.button
+                          .class(dangerButton)
+                          .attrs({ type: "button", title: msgs.withdrawTitle })
+                          .disabled(busy)
+                          .on("click", TowersPageMessage.ClickedWithdraw({ tower }))
+                          .children(
+                              busy ? "..." : isFor(tower, model.armedWithdraw) ? msgs.reallyLeave : msgs.leaveAndDelete
                           ),
-                          h.button(
-                              [
-                                  h.Type("button"),
-                                  h.Class(dangerButton),
-                                  h.Disabled(busy),
-                                  h.Title(msgs.withdrawTitle),
-                                  h.OnClick(TowersMessage.ClickedWithdraw({ tower })),
-                              ],
-                              [busy ? "..." : armed ? msgs.reallyLeave : msgs.leaveAndDelete]
-                          ),
-                      ]
-                    : [
-                          h.button(
-                              [
-                                  h.Type("button"),
-                                  h.Class(primaryButton),
-                                  h.Disabled(busy),
-                                  h.OnClick(TowersMessage.ClickedEnroll({ tower })),
-                              ],
-                              [busy ? msgs.joining : msgs.takePart]
-                          ),
-                      ]
-            ),
+                  ]
+                : h.button
+                      .class(primaryButton)
+                      .attr("type", "button")
+                      .disabled(busy)
+                      .on("click", TowersPageMessage.ClickedEnroll({ tower }))
+                      .children(joining ? msgs.joining : msgs.takePart)
+        ),
 
-            ...(showingCircle
-                ? Option.match(model.circle, {
-                      onNone: () => [],
-                      onSome: (circle) => [circleList(h, msgs, circle)],
-                  })
-                : []),
-        ]
+        model.circle !== null && isFor(tower, model.circle) && circleList(h, msgs, model.circle)
     );
-};
+});
 
 /**
  * The graph.
@@ -457,101 +326,80 @@ const towerRow = (
  * own labelled clusters within the one canvas, since a friendship cannot cross
  * between them.
  */
-const graphSection = (h: HtmlBuilder<AppMessage>, msgs: TowersMessages, model: TowersModel): Html => {
-    const drawn = Option.match(model.graph, {
-        onNone: (): ReadonlyArray<Html> => [h.p([h.Class("font-mono text-lg text-gray-600")], [msgs.graphEmpty])],
-        onSome: (graph): ReadonlyArray<Html> => {
-            const games = Arr.dedupe(graph.nodes.map((node) => node.game));
-            const people = graph.nodes.length;
-            const connections = graph.edges.length;
+const graphSection = TowersPageDef.fragment((h, msgs: TowersMessages) => {
+    const drawn = (graph: GraphLayout) => {
+        const games = Arr.dedupe(graph.nodes.map((node) => node.game));
+        const summary = msgs.graphAlt(graph.nodes.length, graph.edges.length);
 
-            return [
-                ...(games.length > 1 ? [forceGraphLegend(h, games, (game) => nameOf(model, game))] : []),
-                h.figure(
-                    [h.Class("m-0")],
-                    [
-                        forceGraphView(h, graph, {
-                            nameOf: (game) => nameOf(model, game),
-                            description: msgs.graphAlt(people, connections),
-                            you: msgs.graphYou,
-                        }),
-                        h.figcaption(
-                            [h.Class("font-mono mt-2 text-center text-base text-gray-500")],
-                            [msgs.graphAlt(people, connections)]
-                        ),
-                    ]
-                ),
-            ];
-        },
-    });
+        return [
+            games.length > 1 && forceGraphLegend(h, games, (game) => nameOf(h, game)),
+            h.figure.class("m-0").children(
+                forceGraphView(h, graph, {
+                    nameOf: (game) => nameOf(h, game),
+                    description: summary,
+                    you: msgs.graphYou,
+                }),
+                h.figcaption.class("font-mono mt-2 text-center text-base text-gray-500").children(summary)
+            ),
+        ];
+    };
 
-    return h.section(
-        [h.Class(card)],
-        [
-            h.h2([h.Class("font-pixel mb-2 text-lg text-gray-800")], [msgs.graphHeading]),
-            h.p([h.Class("font-mono mb-6 text-lg text-gray-500")], [msgs.graphBody]),
-            ...drawn,
-        ]
+    return h.section.class(card).children(
+        h.h2.class("font-pixel mb-2 text-lg text-gray-800").children(msgs.graphHeading),
+        h.p.class("font-mono mb-6 text-lg text-gray-500").children(msgs.graphBody),
+        AsyncResult.value(h.queries.graph).pipe(
+            Option.filter((graph) => graph.nodes.length > 0),
+            Option.match({
+                onNone: () => h.p.class("font-mono text-lg text-gray-600").children(msgs.graphEmpty),
+                onSome: drawn,
+            })
+        )
     );
-};
+});
 
-const towersSection = (
-    h: HtmlBuilder<AppMessage>,
-    msgs: TowersMessages,
-    language: Language,
-    model: TowersModel
-): Html => {
+const towersSection = TowersPageDef.fragment((h, msgs: TowersMessages, model: TowersPageModel) => {
     /** One block per game, in catalog order, each headed by the game's name. */
-    const byGame = (towers: ReadonlyArray<Tower>): ReadonlyArray<Html> =>
+    const byGame = (towers: ReadonlyArray<TowerStatus>) =>
         GameIds.filter((game) => towers.some((tower) => tower.game === game)).map((game) =>
-            h.div(
-                [h.Class("flex flex-col gap-3")],
-                [
-                    h.h3([h.Class("font-pixel text-[0.75rem] text-gray-700")], [nameOf(model, game)]),
-                    ...towers
-                        .filter((tower) => tower.game === game)
-                        .map((tower) => towerRow(h, msgs, language, tower, model)),
-                ]
+            h.div.class("flex flex-col gap-3").children(
+                h.h3.class("font-pixel text-[0.75rem] text-gray-700").children(nameOf(h, game)),
+                towers.filter((tower) => tower.game === game).map((tower) => towerRow(h, msgs, model, tower))
             )
         );
 
-    const list = (towers: ReadonlyArray<Tower>): Html =>
+    const list = (towers: ReadonlyArray<TowerStatus>) =>
         towers.length === 0
-            ? h.div(
-                  [h.Class("flex flex-col gap-3")],
-                  [
-                      h.p([h.Class("font-mono text-xl text-gray-600")], [msgs.noLinkedTowers]),
-                      h.p(
-                          [h.Class("font-mono text-lg text-gray-500")],
-                          [
+            ? h.div
+                  .class("flex flex-col gap-3")
+                  .children(
+                      h.p.class("font-mono text-xl text-gray-600").children(msgs.noLinkedTowers),
+                      h.p
+                          .class("font-mono text-lg text-gray-500")
+                          .children(
                               msgs.linkingExplains,
-                              h.a(
-                                  [h.Href("https://tinyburg.app/account/towers"), h.Class("text-sky-dark underline")],
-                                  [msgs.linkOne]
-                              ),
-                              msgs.thenComeBack,
-                          ]
-                      ),
-                  ]
-              )
-            : h.div([h.Class("flex flex-col gap-6")], byGame(towers));
+                              h.a
+                                  .class("text-sky-dark underline")
+                                  .attr("href", "https://tinyburg.app/towers/@me")
+                                  .children(msgs.linkOne),
+                              msgs.thenComeBack
+                          )
+                  )
+            : h.div.class("flex flex-col gap-6").children(byGame(towers));
 
-    return h.section(
-        [h.Class(card)],
-        [
-            h.h2([h.Class("font-pixel mb-2 text-lg text-gray-800")], [msgs.heading]),
-            h.p([h.Class("font-mono mb-6 text-lg text-gray-500")], [msgs.headingBody]),
-            AsyncData.match(model.towers, {
-                onIdle: () => h.p([h.Class("font-mono text-xl text-gray-600")], [msgs.loading]),
-                onLoading: () => h.p([h.Class("font-mono text-xl text-gray-600")], [msgs.loading]),
-                onFailure: (error) => h.p([h.Class("font-mono text-xl text-red-700")], [error]),
-                onRefreshing: list,
-                onStale: ({ data }) => list(data),
-                onSuccess: list,
-            }),
-        ]
+    return h.section.class(card).children(
+        h.h2.class("font-pixel mb-2 text-lg text-gray-800").children(msgs.heading),
+        h.p.class("font-mono mb-6 text-lg text-gray-500").children(msgs.headingBody),
+        // The towers last read stay up while they are refetched, and when
+        // refetching them fails.
+        Option.match(AsyncResult.value(h.queries.towers), {
+            onSome: list,
+            onNone: () =>
+                AsyncResult.isFailure(h.queries.towers)
+                    ? h.p.class("font-mono text-xl text-red-700").children(msgs.loadFailed)
+                    : h.p.class("font-mono text-xl text-gray-600").children(msgs.loading),
+        })
     );
-};
+});
 
 /**
  * The games the study lists but cannot read yet.
@@ -560,69 +408,81 @@ const towersSection = (
  * should learn that the study knows the game exists and cannot read it, instead
  * of wondering why their account never appears.
  */
-const dormantNote = (h: HtmlBuilder<AppMessage>, msgs: TowersMessages, model: TowersModel): ReadonlyArray<Html> => {
-    const dormant = model.games.filter((game) => !game.readable);
-    if (dormant.length === 0) return [];
-
-    return [
-        h.p(
-            [h.Class("font-mono text-center text-base text-white/70")],
-            [msgs.dormantGames(dormant.map((game) => game.name).join(", "))]
-        ),
-    ];
-};
-
-export const towersView = (
-    h: HtmlBuilder<AppMessage>,
-    msgs: TowersMessages,
-    language: Language,
-    model: TowersModel,
-    session: SessionInfo
-): Html =>
-    h.div(
-        [h.Class("relative z-10 flex min-h-screen flex-col items-center p-8 pt-24")],
-        [
-            h.div(
-                [h.Class("flex w-full max-w-3xl flex-col gap-6")],
-                [
-                    h.div(
-                        [h.Class("flex flex-wrap items-center justify-between gap-3")],
-                        [
-                            h.h1(
-                                [h.Class("font-pixel text-dark-blue text-lg")],
-                                [
-                                    Option.match(session.displayName, {
-                                        onSome: (name) => msgs.namedSocialCircles(name),
-                                        onNone: () => msgs.yourSocialCircles,
-                                    }),
-                                ]
-                            ),
-                            h.form(
-                                [h.Method("post"), h.Action("/logout")],
-                                [h.button([h.Type("submit"), h.Class(quietButton)], [msgs.signOut])]
-                            ),
-                        ]
-                    ),
-                    ...Option.match(model.notice, {
-                        onSome: (text) => [banner(h, "notice", text)],
-                        onNone: () => [],
-                    }),
-                    ...Option.match(model.problem, {
-                        onSome: (text) => [banner(h, "problem", text)],
-                        onNone: () => [],
-                    }),
-                    graphSection(h, msgs, model),
-                    towersSection(h, msgs, language, model),
-                    ...dormantNote(h, msgs, model),
-                    h.p(
-                        [h.Class("font-mono text-center text-lg text-white/80")],
-                        [
-                            msgs.privacyPrefix,
-                            h.a([h.Href("/privacy"), h.Class("text-gold underline")], [msgs.privacyLink]),
-                            msgs.privacySuffix,
-                        ]
-                    ),
-                ]
-            ),
-        ]
+const dormantNote = TowersPageDef.fragment((h, msgs: TowersMessages) => {
+    const dormant = AsyncResult.getOrElse(h.queries.games, () => []).filter((game) => !game.readable);
+    return (
+        dormant.length > 0 &&
+        h.p
+            .class("font-mono text-center text-base text-white/70")
+            .children(msgs.dormantGames(dormant.map((game) => game.name).join(", ")))
     );
+});
+
+export const TowersPageNoDeps = TowersPageDef.make({
+    init: () => ({ notice: null, problem: null, armedWithdraw: null, circle: null }),
+    update: {
+        ClickedEnroll: clickedEnroll,
+        SucceededEnroll: ($, { crawled }) => {
+            const msgs = messagesFor($.props.language).towers;
+            return $.evolve({ notice: crawled ? msgs.enrolledCrawled : msgs.enrolledPending });
+        },
+        ClickedWithdraw: clickedWithdraw,
+        SucceededWithdraw: ($, { eventsRemoved }) =>
+            $.evolve({
+                notice: messagesFor($.props.language).towers.withdrawn(eventsRemoved),
+                circle: null,
+            }),
+        FailedAction: ($, { problem }) => $.evolve({ problem: messagesFor($.props.language).towers[problem] }),
+
+        ClickedCircle: clickedCircle,
+        SucceededCircle: ($, { circle }) => $.evolve({ circle }),
+        ClickedHideCircle: ($) => $.evolve({ circle: null }),
+
+        // App owns the session and the navigation.
+        FoundSignedOut: ($) => $.emit(TowersPageEvents.SignedOutElsewhere()),
+    },
+    view: (h, model) => {
+        const msgs = messagesFor(h.props.language).towers;
+
+        return h.div.class("relative z-10 flex min-h-screen flex-col items-center p-8 pt-24").children(
+            h.div.class("flex w-full max-w-3xl flex-col gap-6").children(
+                h.div.class("flex flex-wrap items-center justify-between gap-3").children(
+                    h.h1.class("font-pixel text-dark-blue text-lg").children(
+                        Option.match(h.props.displayName, {
+                            onSome: (name) => msgs.namedSocialCircles(name),
+                            onNone: () => msgs.yourSocialCircles,
+                        })
+                    ),
+                    h.form
+                        .attrs({ method: "post", action: "/logout" })
+                        .children(h.button.class(quietButton).attr("type", "submit").children(msgs.signOut))
+                ),
+                model.notice !== null && banner(h, "notice", model.notice),
+                model.problem !== null && banner(h, "problem", model.problem),
+                graphSection(h, msgs),
+                towersSection(h, msgs, model),
+                dormantNote(h, msgs),
+                h.p
+                    .class("font-mono text-center text-lg text-white/80")
+                    .children(
+                        msgs.privacyPrefix,
+                        h.a.class("text-gold underline").attr("href", "/privacy").children(msgs.privacyLink),
+                        msgs.privacySuffix
+                    )
+            )
+        );
+    },
+});
+
+export const TowersPage = TowersPageNoDeps.pipe(
+    Component.provide(
+        Layer.mergeAll(
+            GetTowers.layer,
+            GetGames.layer,
+            GetGraph.layer,
+            OpenCircle.layer,
+            Enroll.layer,
+            Withdraw.layer
+        ).pipe(Layer.provide(Self.layer))
+    )
+);

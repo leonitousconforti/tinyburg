@@ -17,8 +17,9 @@
  * the shorter one does not, so {@link toggleScope} keeps it to the shorter one.
  */
 
+import type { Html } from "effect/ui/html";
+
 import type { CatalogBranch, CatalogGame, CatalogNode, CatalogSide } from "./backend.ts";
-import type { Html, HtmlBuilder } from "foldkit/html";
 
 const sideNodes = (side: CatalogSide): ReadonlyArray<CatalogNode> => [
     side,
@@ -115,13 +116,13 @@ const shown = (name: string, strip: string | undefined): string =>
     strip !== undefined && name.startsWith(`${strip}:`) ? name.slice(strip.length + 1) : name;
 
 const line = <M>(
-    h: HtmlBuilder<M>,
+    h: Html.H<M>,
     options: PickerOptions<M>,
     ancestors: ReadonlyMap<string, ReadonlyArray<string>>,
     node: CatalogNode,
     rank: Rank,
     strip?: string
-): Html => {
+) => {
     const picked = options.selected.includes(node.name);
     const implied = (ancestors.get(node.name) ?? []).some((above) => options.selected.includes(above));
     const offered = options.selectable(node);
@@ -133,68 +134,64 @@ const line = <M>(
     // which one may well be on offer.
     const control =
         !offered && rank === "game"
-            ? h.empty
-            : h.input([
-                  h.Type("checkbox"),
-                  h.Class("mt-1 shrink-0"),
-                  h.Checked(picked || implied),
-                  h.Disabled(!enabled),
-                  ...(enabled ? [h.OnClick(options.onToggle(node.name))] : []),
-              ]);
+            ? null
+            : h.input
+                  .class("mt-1 shrink-0")
+                  .attr("type", "checkbox")
+                  .disabled(!enabled)
+                  .checked(picked || implied)
+                  .on("change", options.onToggle(node.name));
 
     const tone = offered ? (implied ? "text-gray-500" : "text-gray-800") : "text-gray-400";
     const size = rank === "game" ? "text-2xl" : rank === "side" ? "text-xl" : rank === "area" ? "text-lg" : "text-base";
 
-    return h.label(
-        [h.Class(`flex items-start gap-2 ${enabled ? "cursor-pointer" : ""}`.trim())],
-        [
+    return h.label
+        .class(`flex items-start gap-2 ${enabled ? "cursor-pointer" : ""}`.trim())
+        .children(
             control,
-            h.span(
-                [h.Class("min-w-0 leading-snug")],
-                [
-                    h.span([h.Class(`font-mono ${size} ${tone}`), h.Title(node.name)], [shown(node.name, strip)]),
-                    h.span([h.Class("font-mono text-sm text-gray-500")], [` · ${node.description}`]),
-                ]
-            ),
-        ]
-    );
+            h.span
+                .class("min-w-0 leading-snug")
+                .children(
+                    h.span
+                        .class(`font-mono ${size} ${tone}`)
+                        .attr("title", node.name)
+                        .children(shown(node.name, strip)),
+                    h.span.class("font-mono text-sm text-gray-500").children(` · ${node.description}`)
+                )
+        );
 };
 
 const areaBlock = <M>(
-    h: HtmlBuilder<M>,
+    h: Html.H<M>,
     options: PickerOptions<M>,
     ancestors: ReadonlyMap<string, ReadonlyArray<string>>,
     area: CatalogBranch,
     strip: string
-): Html =>
-    h.div(
-        [h.Class("flex flex-col gap-1")],
-        [
+) =>
+    h.div
+        .class("flex flex-col gap-1")
+        .children(
             line(h, options, ancestors, area, "area", strip),
-            h.div(
-                [h.Class("ml-5 flex flex-col gap-0.5")],
-                area.children.map((leaf) => line(h, options, ancestors, leaf, "leaf", strip))
-            ),
-        ]
-    );
+            h.div
+                .class("ml-5 flex flex-col gap-0.5")
+                .children(area.children.map((leaf) => line(h, options, ancestors, leaf, "leaf", strip)))
+        );
 
 const sideCard = <M>(
-    h: HtmlBuilder<M>,
+    h: Html.H<M>,
     options: PickerOptions<M>,
     ancestors: ReadonlyMap<string, ReadonlyArray<string>>,
     side: CatalogSide,
     strip: string
-): Html =>
-    h.div(
-        [h.Class("flex flex-col gap-2 rounded-lg border-2 border-gray-300 bg-white p-3")],
-        [
+) =>
+    h.div
+        .class("flex flex-col gap-2 rounded-lg border-2 border-gray-300 bg-white p-3")
+        .children(
             line(h, options, ancestors, side, "side", strip),
-            h.div(
-                [h.Class("ml-5 flex flex-col gap-2")],
-                side.areas.map((area) => areaBlock(h, options, ancestors, area, strip))
-            ),
-        ]
-    );
+            h.div
+                .class("ml-5 flex flex-col gap-2")
+                .children(side.areas.map((area) => areaBlock(h, options, ancestors, area, strip)))
+        );
 
 const tabClass =
     "font-mono -mb-0.5 cursor-pointer rounded-t-lg border-2 border-b-0 px-3 py-2 text-base transition-colors";
@@ -203,24 +200,22 @@ const inactiveTabTone = "border-transparent bg-gray-100 text-gray-500 hover:text
 
 /** One game's block: its heading, then a card each for its reads and its writes. */
 const gameSection = <M>(
-    h: HtmlBuilder<M>,
+    h: Html.H<M>,
     options: PickerOptions<M>,
     ancestors: ReadonlyMap<string, ReadonlyArray<string>>,
     game: CatalogGame
-): Html =>
-    h.section(
-        [h.Class("flex flex-col gap-3")],
-        [
+) =>
+    h.section
+        .class("flex flex-col gap-3")
+        .children(
             line(h, options, ancestors, game, "game"),
-            h.div(
-                [h.Class("grid gap-3 sm:grid-cols-2")],
-                [
+            h.div
+                .class("grid gap-3 sm:grid-cols-2")
+                .children(
                     sideCard(h, options, ancestors, game.read, game.name),
-                    sideCard(h, options, ancestors, game.write, game.name),
-                ]
-            ),
-        ]
-    );
+                    sideCard(h, options, ancestors, game.write, game.name)
+                )
+        );
 
 /**
  * The scopes as tabs: one tab per game, and only the chosen game's scopes
@@ -228,31 +223,40 @@ const gameSection = <M>(
  * game's scopes are still in the one selection, so a key can span games; the
  * tabs only decide what is on screen.
  */
-export const scopePicker = <M>(h: HtmlBuilder<M>, options: PickerOptions<M>): Html => {
+export const scopePicker = <M>(h: Html.H<M>, options: PickerOptions<M>) => {
     const ancestors = ancestorsOf(options.catalog);
     const active = options.catalog.find((game) => game.name === options.activeGame) ?? options.catalog[0];
-    if (active === undefined) return h.empty;
-    return h.div(
-        [h.Class("flex flex-col gap-3")],
-        [
-            h.div(
-                [h.Class("flex flex-wrap gap-1 border-b-2 border-gray-300"), h.Role("tablist")],
+    if (active === undefined) return null;
+    return h.div.class("flex flex-col gap-3").children(
+        h.div
+            .class("flex flex-wrap gap-1 border-b-2 border-gray-300")
+            .attr("role", "tablist")
+            .children(
                 options.catalog.map((game) => {
                     const selected = game.name === active.name;
-                    return h.button(
-                        [
-                            h.Type("button"),
-                            h.Role("tab"),
-                            h.Attribute("aria-selected", selected ? "true" : "false"),
-                            h.Title(game.description),
-                            h.Class(`${tabClass} ${selected ? activeTabTone : inactiveTabTone}`),
-                            h.OnClick(options.onSelectGame(game.name)),
-                        ],
-                        [game.name]
-                    );
+                    return h.button
+                        .class(`${tabClass} ${selected ? activeTabTone : inactiveTabTone}`)
+                        .attrs({
+                            type: "button",
+                            role: "tab",
+                            "aria-selected": selected ? "true" : "false",
+                            title: game.description,
+                        })
+                        .on("click", options.onSelectGame(game.name))
+                        .children(game.name);
                 })
             ),
-            gameSection(h, options, ancestors, active),
-        ]
+        gameSection(h, options, ancestors, active)
     );
 };
+
+/**
+ * A scope a key holds, by name, with what it means on hover. A key may hold a
+ * scope the catalog no longer lists - granted by hand, or renamed since - and
+ * that still shows, as itself.
+ */
+export const scopeChip = <M>(h: Html.H<M>, descriptions: ReadonlyMap<string, string>, name: string) =>
+    h.span
+        .class("font-mono bg-sky-light/40 text-sky-dark rounded px-2 py-0.5 text-base")
+        .attr("title", descriptions.get(name) ?? name)
+        .children(name);

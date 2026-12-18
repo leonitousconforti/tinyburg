@@ -356,9 +356,8 @@ export const es: Messages = {
         towersHeading: "Mis torres",
         linkATower: "+ Vincular una torre",
         noTowers: "Aún no hay torres vinculadas",
-        noTowersDetailLong:
+        noTowersDetail:
             "Vincula tu guardado de TinyTower para sincronizar tus bitizens y empezar a intercambiar con jugadores de todo el mundo.",
-        noTowersDetailShort: "Vincula tu guardado de TinyTower para empezar a intercambiar.",
         loadingTowers: "Cargando tus torres...",
         towersLoadFailed: "No pudimos cargar tus torres. Inténtalo de nuevo.",
         linkedOn: (date) => `Vinculada el ${date}`,
