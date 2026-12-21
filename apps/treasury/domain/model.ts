@@ -97,7 +97,7 @@ export class TradeLeg extends Model.Class<TradeLeg>("TradeLeg")({
  * they were pulled, and what was pushed back. The originals are kept so a
  * failed second push can restore the first side, and the push markers say
  * whether a push was ever attempted, so a moved version can be read as
- * "somebody synced" or "our push may have landed".
+ * "somebody synced, or another trade changed it" or "our push may have landed".
  *
  * @since 1.0.0
  * @category Model
