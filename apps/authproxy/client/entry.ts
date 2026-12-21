@@ -1,21 +1,10 @@
 import "./styles/global.css";
 
-import { Runtime } from "foldkit";
+import { Effect, Layer } from "effect";
 
-import { BackendLive } from "./backend.ts";
-import { Flags, Model, init, routing, update, view } from "./main.ts";
+import * as Hydration from "@tinyburg/shared-ui/Hydration";
 
-const application = Runtime.makeApplication({
-    Model,
-    Flags,
-    init,
-    update,
-    view,
-    container: document.getElementById("root"),
-    resources: BackendLive,
-    routing,
-});
+import { App } from "./App.ts";
+import { AppRoute } from "./routes.ts";
 
-// The server rendered this page (entry.server.ts): adopt its DOM, starting
-// from the Flags it embedded, rather than building the page again.
-Runtime.hydrate(application);
+Hydration.layer(App).pipe(Layer.provide(Hydration.browser(AppRoute)), Layer.launch, Effect.runFork);

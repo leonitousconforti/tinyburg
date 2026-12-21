@@ -8,7 +8,7 @@
         { "path": "../../packages/treasury-sdk/tsconfig.src.json" },
         { "path": "../shared-ui/tsconfig.src.json" }
     ],
-    "include": ["client", "domain", "migrations", "server", "shared", "vite.config.ts"],
+    "include": ["client", "domain", "migrations", "server", "shared", "test", "vite.config.ts"],
     "compilerOptions": {
         "noEmit": true,
         "declaration": false,

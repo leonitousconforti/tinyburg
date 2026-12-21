@@ -1070,8 +1070,7 @@ export const social_pullFriendMeta = Effect.fn("social_pullFriendMeta")(function
 
     // Nimblebit answers `Found` even for a friend it has no tower for, and
     // leaves them out of the map
-    const meta: (typeof response.meta)[typeof friendId] | undefined = response.meta[friendId];
-    return meta;
+    return Object.hasOwn(response.meta, friendId) ? response.meta[friendId] : undefined;
 });
 
 /**

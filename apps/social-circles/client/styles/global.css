@@ -49,10 +49,6 @@
 }
 
 @layer base {
-    html {
-        scroll-behavior: smooth;
-    }
-
     body {
         font-family: var(--font-mono);
         color: var(--color-text-dark);

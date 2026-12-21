@@ -1,7 +1,6 @@
-import { Option } from "effect";
+import type { Html } from "effect/ui/html";
 
 import type { LoginMessages } from "../messages/types.ts";
-import type { Html, HtmlBuilder } from "foldkit/html";
 
 import { startLoginHref } from "../routes.ts";
 import { appBackLink, card, towerIcon } from "../ui/chrome.ts";
@@ -21,67 +20,47 @@ const problemFor = (msgs: LoginMessages, error: string): { readonly denied: bool
     return { denied: false, text: msgs.failed };
 };
 
-const problemBanner = <M>(h: HtmlBuilder<M>, denied: boolean, text: string): Html =>
-    h.p(
-        [
-            h.Role(denied ? "status" : "alert"),
-            h.Class(
-                denied
-                    ? "font-mono border-sky-blue bg-sky-light/40 text-sky-dark mb-6 rounded-lg border-2 px-4 py-3 text-lg"
-                    : "font-mono mb-6 rounded-lg border-2 border-red-300 bg-red-50 px-4 py-3 text-lg text-red-700"
-            ),
-        ],
-        [text]
-    );
+const problemBanner = <M>(h: Html.H<M>, { denied, text }: ReturnType<typeof problemFor>) =>
+    h.p
+        .class(
+            denied
+                ? "font-mono border-sky-blue bg-sky-light/40 text-sky-dark mb-6 rounded-lg border-2 px-4 py-3 text-lg"
+                : "font-mono mb-6 rounded-lg border-2 border-red-300 bg-red-50 px-4 py-3 text-lg text-red-700"
+        )
+        .attr("role", denied ? "status" : "alert")
+        .children(text);
 
 export const loginView = <M>(
-    h: HtmlBuilder<M>,
+    h: Html.H<M>,
     msgs: LoginMessages,
-    returnTo: Option.Option<string>,
-    error: Option.Option<string>
-): Html =>
-    h.div(
-        [h.Class("relative z-10 flex min-h-screen flex-col items-center justify-center p-8")],
-        [
-            appBackLink(h, "/", msgs.backToHome),
-            h.div(
-                [h.Class(card + " max-w-md")],
-                [
-                    h.div(
-                        [h.Class("mb-8 text-center")],
-                        [
-                            h.h1([h.Class("font-pixel mb-2 text-lg text-gray-800")], [msgs.heading]),
-                            h.p([h.Class("font-mono text-xl text-gray-600")], [msgs.intro]),
-                        ]
-                    ),
-                    ...Option.match(error, {
-                        onSome: (code) => {
-                            const { denied, text } = problemFor(msgs, code);
-                            return [problemBanner(h, denied, text)];
-                        },
-                        onNone: () => [],
-                    }),
-                    h.a(
-                        [
-                            h.Href(startLoginHref(returnTo)),
-                            h.Class(
-                                "bg-dark-blue shadow-pixel hover:shadow-pixel-hover flex w-full items-center justify-center gap-3 rounded-lg px-6 py-4 font-mono text-xl text-white no-underline transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-                            ),
-                        ],
-                        [towerIcon(h, "h-6 w-6 shrink-0"), h.span([], [msgs.signInWithTinyburg])]
-                    ),
-                    h.p(
-                        [h.Class("font-mono mt-6 text-center text-lg text-gray-500")],
-                        [
-                            msgs.noAccountPrefix,
-                            h.a(
-                                [h.Href("https://tinyburg.app/login"), h.Class("text-sky-dark underline")],
-                                [msgs.createAccount]
-                            ),
-                            msgs.noAccountSuffix,
-                        ]
-                    ),
-                ]
-            ),
-        ]
+    returnTo: string | undefined,
+    error: string | undefined
+) =>
+    h.div.class("relative z-10 flex min-h-screen flex-col items-center justify-center p-8").children(
+        appBackLink(h, "/", msgs.backToHome),
+        h.div.class(card + " max-w-md").children(
+            h.div
+                .class("mb-8 text-center")
+                .children(
+                    h.h1.class("font-pixel mb-2 text-lg text-gray-800").children(msgs.heading),
+                    h.p.class("font-mono text-xl text-gray-600").children(msgs.intro)
+                ),
+            error !== undefined && problemBanner(h, problemFor(msgs, error)),
+            h.a
+                .class(
+                    "bg-dark-blue shadow-pixel hover:shadow-pixel-hover flex w-full items-center justify-center gap-3 rounded-lg px-6 py-4 font-mono text-xl text-white no-underline transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
+                )
+                .attrs({ href: startLoginHref(returnTo), rel: "external" })
+                .children(towerIcon(h, "h-6 w-6 shrink-0"), h.span(msgs.signInWithTinyburg)),
+            h.p
+                .class("font-mono mt-6 text-center text-lg text-gray-500")
+                .children(
+                    msgs.noAccountPrefix,
+                    h.a
+                        .class("text-sky-dark underline")
+                        .attr("href", "https://tinyburg.app/login")
+                        .children(msgs.createAccount),
+                    msgs.noAccountSuffix
+                )
+        )
     );

@@ -1,676 +1,533 @@
-import { Duration, Effect, Match, Option, Result, Schema as S } from "effect";
+import { Duration, Effect, Layer, Option, Schema as S } from "effect";
+import { HttpApiClientError } from "effect/http-api";
+import { AsyncResult } from "effect/reactivity";
+import { Command, Component, Query, UiHttpApi, UiSchema, UiStruct } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-import type { Message as AppMessage } from "../main.ts";
 import type { AdminMessages, SharedMessages } from "../messages/types.ts";
-import type { Html, HtmlBuilder } from "foldkit/html";
 
 import { banner, card, dangerButton, primaryButton, quietButton, smallButton } from "@tinyburg/shared-ui/Chrome";
-import { AsyncData, Command } from "foldkit";
-import { defineMessageUnion } from "foldkit/message";
-import { modifyFields } from "foldkit/struct";
+import { Language } from "@tinyburg/shared-ui/Internationalization";
+import { onSignedOut } from "@tinyburg/shared-ui/Requests";
 
 import { ApiKey } from "../../domain/model.ts";
-import { type CatalogGame, type ScopeCatalogData, Self } from "../backend.ts";
-import { descriptionsOf, scopePicker, toggleScope } from "../scopePicker.ts";
+import { SelfServiceApi } from "../../shared/api.ts";
+import { type CatalogGame, GetScopes, Self } from "../backend.ts";
+import { messagesFor } from "../messages/index.ts";
+import { descriptionsOf, scopeChip, scopePicker, toggleScope } from "../scopePicker.ts";
 
 type Key = typeof ApiKey.json.Type;
 
-// MODEL
+// QUERIES
+
+const listKeys = UiHttpApi.schemas({ api: SelfServiceApi, group: "AdminGroup", endpoint: "listKeys" });
+
+/**
+ * Every key the proxy has issued, or `null` when the session needs the
+ * step-up. Asking for them is also how the page finds out.
+ *
+ * The refusal is an answer here and not a failure, because a failed read leaves
+ * the keys last read in the cache and this one has to replace them.
+ */
+export class GetAdminKeys extends Query.Service<GetAdminKeys>()("authproxy/GetAdminKeys", {
+    success: S.NullOr(listKeys.success),
+    error: listKeys.error,
+    staleTime: 0,
+}) {
+    static readonly layer = this.toLayer(
+        Effect.map(
+            Self,
+            (self) => () =>
+                self.AdminGroup.listKeys().pipe(
+                    Effect.catchTag("Forbidden", () => Effect.succeed(null)),
+                    HttpApiClientError.wrap
+                )
+        )
+    );
+}
+
+// COMMANDS
+
+// The args name the key as a plain string where the api asks for a uuid: the
+// list also holds the two seeded keys, which are not uuids, and asking whether
+// a row is running encodes its args. An action on a seeded key fails when the
+// request is made.
+
+const action = {
+    api: SelfServiceApi,
+    client: Self,
+    group: "AdminGroup",
+    runGroup: ["key"],
+    invalidates: () => [GetAdminKeys],
+} as const;
+
+export class SetKeyScopes extends UiHttpApi.CommandService<SetKeyScopes>()("authproxy/admin/SetKeyScopes", {
+    ...action,
+    endpoint: "scopes",
+    args: { key: S.String, scopes: S.Array(S.String) },
+    request: ({ key, scopes }) => ({ params: { key }, payload: { scopes } }),
+}) {}
+
+export class SetKeyRateLimit extends UiHttpApi.CommandService<SetKeyRateLimit>()("authproxy/admin/SetKeyRateLimit", {
+    ...action,
+    endpoint: "rateLimit",
+    args: { key: S.String, limit: S.Int, windowSeconds: S.Int },
+    request: ({ key, limit, windowSeconds }) => ({
+        params: { key },
+        payload: { limit, window: Duration.seconds(windowSeconds) },
+    }),
+}) {}
+
+const keyAction = {
+    ...action,
+    args: { key: S.String },
+    request: ({ key }: { readonly key: string }) => ({ params: { key } }),
+} as const;
+
+export class RevokeKey extends UiHttpApi.CommandService<RevokeKey>()("authproxy/admin/RevokeKey", {
+    ...keyAction,
+    endpoint: "revoke",
+}) {}
+
+export class EnableKey extends UiHttpApi.CommandService<EnableKey>()("authproxy/admin/EnableKey", {
+    ...keyAction,
+    endpoint: "enable",
+}) {}
+
+export class DeleteKey extends UiHttpApi.CommandService<DeleteKey>()("authproxy/admin/DeleteKey", {
+    ...keyAction,
+    endpoint: "deleteKey",
+}) {}
+
+/**
+ * Puts the step-up answer in place of the keys held. A refused action calls
+ * for the same page as a refused read, whatever reading the keys again says.
+ */
+export class ForgetKeys extends Command.Service<ForgetKeys>()("authproxy/admin/ForgetKeys", {
+    invalidates: () => [GetAdminKeys],
+    writes: () => [GetAdminKeys.set({}, null)],
+}) {
+    static readonly layer = this.toLayer(() => Effect.void);
+}
+
+// COMPONENT
+
+/**
+ * What is being edited, if anything. One value for both editors, so at most one
+ * row is open at a time, and for one thing.
+ */
+const Editor = UiSchema.TaggedEnum({
+    // The game tab the scope picker is showing. Empty means the first.
+    Scopes: { key: S.String, scopes: S.Array(S.String), scopeTab: S.String },
+    RateLimit: { key: S.String, limit: S.String, windowSeconds: S.String },
+});
+type Editor = typeof Editor.Type;
 
 // The model holds language-independent tags for what happened; the view
 // supplies the words from the message catalog.
-const AdminNotice = S.Literals(["saved", "keyDeleted"]);
-const AdminProblem = S.Literals(["elevationFailed", "actionFailed", "rateLimitInvalid"]);
-const LoadFailed = S.Literals(["loadFailed"]);
+const AdminPageModel = S.Struct({
+    notice: S.NullOr(S.Literals(["saved", "keyDeleted"])),
+    problem: S.NullOr(S.Literals(["elevationFailed", "actionFailed", "rateLimitInvalid"])),
 
-export const AdminKeys = AsyncData.Schema(S.Array(ApiKey.json), LoadFailed);
+    // Deleting takes two clicks: the first arms the button, the second acts.
+    armedDelete: S.NullOr(S.String),
 
-const ScopesEditor = S.Struct({ key: S.String, scopes: S.Array(S.String), scopeTab: S.String });
-const RateLimitEditor = S.Struct({ key: S.String, limit: S.String, windowSeconds: S.String });
-
-export const AdminModel = S.Struct({
-    keys: AdminKeys.schema,
-
-    // The admin surface answered Forbidden: the session needs the step-up.
-    needsElevation: S.Boolean,
-
-    busy: S.Option(S.String),
-    notice: S.Option(AdminNotice),
-    problem: S.Option(AdminProblem),
-    armedDelete: S.Option(S.String),
-
-    // At most one row is being edited at a time.
-    scopesEditor: S.Option(ScopesEditor),
-    rateLimitEditor: S.Option(RateLimitEditor),
+    editor: S.NullOr(Editor),
 });
-export type AdminModel = typeof AdminModel.Type;
+type AdminPageModel = typeof AdminPageModel.Type;
 
-export const initialAdmin: AdminModel = {
-    keys: AdminKeys.Idle(),
-    needsElevation: false,
-    busy: Option.none(),
-    notice: Option.none(),
-    problem: Option.none(),
-    armedDelete: Option.none(),
-    scopesEditor: Option.none(),
-    rateLimitEditor: Option.none(),
-};
+export const AdminPageMessage = UiSchema.TaggedEnum({
+    ClickedEditScopes: { apiKey: ApiKey.json },
+    ToggledScope: { scope: S.String },
+    SelectedScopeTab: { game: S.String },
+    ClickedEditRateLimit: { apiKey: ApiKey.json },
+    UpdatedLimit: { limit: S.String },
+    UpdatedWindow: { windowSeconds: S.String },
+    ClickedCancelEdit: {},
+    SubmittedEdit: {},
 
-/**
- * The admin page as entered: held data stays, transient state clears. The
- * elevation round trip lands back here with its outcome in the url, so the
- * page opens saying how it went.
- */
-export const enterAdmin = (error: Option.Option<string>, previous: AdminModel): AdminModel =>
-    modifyFields(previous, {
-        busy: Option.none,
-        notice: Option.none,
-        problem: () => Option.map(error, () => "elevationFailed" as const),
-        armedDelete: Option.none,
-        scopesEditor: Option.none,
-        rateLimitEditor: Option.none,
-    });
+    ClickedSetRevoked: { key: S.String, revoked: S.Boolean },
+    SucceededUpdate: {},
+    ClickedDelete: { key: S.String },
+    SucceededDelete: {},
+    FailedAction: {},
 
-// MESSAGE
-
-/**
- * Everything this page can say.
- *
- * `defineMessageUnion` declares the union and its constructors together, so a
- * variant cannot be added without joining the union or removed while something
- * still matches on it.
- */
-export const AdminMessage = defineMessageUnion({
-    SettledAdminKeys: { result: S.Result(S.Array(ApiKey.json), LoadFailed) },
-    /** The admin surface refused a plain session; show the step-up form. */
-    AdminRequiresElevation: {},
-
-    ClickedEditScopes: { key: S.String },
-    ToggledAdminScope: { scope: S.String },
-    SelectedAdminScopeTab: { game: S.String },
-    ClickedEditRateLimit: { key: S.String },
-    ChangedAdminLimit: { value: S.String },
-    ChangedAdminWindow: { value: S.String },
-    ClickedCancelAdminEdit: {},
-    SubmittedAdminEdit: {},
-
-    ClickedAdminSetRevoked: { key: S.String, revoked: S.Boolean },
-    ClickedAdminDelete: { key: S.String },
-    CompletedAdminRowUpdate: {},
-    CompletedAdminDelete: {},
-    FailedAdminAction: { problem: AdminProblem },
+    /** The admin surface refused the session, which needs the step-up again. */
+    FoundForbidden: {},
     /** The session ended somewhere else while this page was open. */
-    AdminSignedOutElsewhere: {},
-});
-export type AdminMessage = typeof AdminMessage.Type;
-
-// COMMAND
-
-export const FetchAdminKeys = Command.define("FetchAdminKeys", {
-    messages: [
-        AdminMessage.SettledAdminKeys,
-        AdminMessage.AdminRequiresElevation,
-        AdminMessage.AdminSignedOutElsewhere,
-    ],
-    execute: Effect.gen(function* () {
-        const self = yield* Self;
-        const keys = yield* self.AdminGroup.listKeys();
-        return AdminMessage.SettledAdminKeys({ result: Result.succeed(keys) });
-    }).pipe(
-        Effect.catchTag("Unauthorized", () => Effect.succeed(AdminMessage.AdminSignedOutElsewhere())),
-        Effect.catchTag("Forbidden", () => Effect.succeed(AdminMessage.AdminRequiresElevation())),
-        Effect.catch(() =>
-            Effect.succeed(AdminMessage.SettledAdminKeys({ result: Result.fail("loadFailed" as const) }))
-        )
-    ),
+    FoundSignedOut: {},
 });
 
-const SaveScopes = Command.define("SaveScopes", {
-    args: { key: S.String, scopes: S.Array(S.String) },
-    messages: [
-        AdminMessage.CompletedAdminRowUpdate,
-        AdminMessage.FailedAdminAction,
-        AdminMessage.AdminRequiresElevation,
-        AdminMessage.AdminSignedOutElsewhere,
-    ],
-    execute: ({ key, scopes }) =>
-        Effect.gen(function* () {
-            const self = yield* Self;
-            yield* self.AdminGroup.scopes({ params: { key }, payload: { scopes } });
-            return AdminMessage.CompletedAdminRowUpdate();
-        }).pipe(
-            Effect.catchTag("Unauthorized", () => Effect.succeed(AdminMessage.AdminSignedOutElsewhere())),
-            Effect.catchTag("Forbidden", () => Effect.succeed(AdminMessage.AdminRequiresElevation())),
-            Effect.catch(() => Effect.succeed(AdminMessage.FailedAdminAction({ problem: "actionFailed" })))
-        ),
+export const AdminPageEvents = UiSchema.TaggedEnum({ SignedOutElsewhere: {} });
+
+const AdminPageDef = Html.component({
+    name: "AdminPage",
+    // The elevation round trip lands back here with its outcome in the url, so
+    // the page opens saying how it went.
+    props: S.Struct({ language: Language, error: S.UndefinedOr(S.String) }),
+    model: AdminPageModel,
+    message: AdminPageMessage,
+    events: AdminPageEvents,
+    queries: {
+        keys: {
+            query: GetAdminKeys,
+            args: () => ({}),
+            onChange: onSignedOut(AdminPageMessage.FoundSignedOut),
+        },
+        scopes: { query: GetScopes, args: () => ({}) },
+    },
 });
 
-const SaveRateLimit = Command.define("SaveRateLimit", {
-    args: { key: S.String, limit: S.Int, windowSeconds: S.Int },
-    messages: [
-        AdminMessage.CompletedAdminRowUpdate,
-        AdminMessage.FailedAdminAction,
-        AdminMessage.AdminRequiresElevation,
-        AdminMessage.AdminSignedOutElsewhere,
-    ],
-    execute: ({ key, limit, windowSeconds }) =>
-        Effect.gen(function* () {
-            const self = yield* Self;
-            yield* self.AdminGroup.rateLimit({
-                params: { key },
-                payload: { limit, window: Duration.seconds(windowSeconds) },
-            });
-            return AdminMessage.CompletedAdminRowUpdate();
-        }).pipe(
-            Effect.catchTag("Unauthorized", () => Effect.succeed(AdminMessage.AdminSignedOutElsewhere())),
-            Effect.catchTag("Forbidden", () => Effect.succeed(AdminMessage.AdminRequiresElevation())),
-            Effect.catch(() => Effect.succeed(AdminMessage.FailedAdminAction({ problem: "actionFailed" })))
-        ),
-});
+/** Starting an action clears whatever the last one had to say about itself. */
+const starting = AdminPageDef.update(($) => $.evolve({ notice: null, problem: null, armedDelete: null }));
 
-const SetRevokedAdmin = Command.define("SetRevokedAdmin", {
-    args: { key: S.String, revoked: S.Boolean },
-    messages: [
-        AdminMessage.CompletedAdminRowUpdate,
-        AdminMessage.FailedAdminAction,
-        AdminMessage.AdminRequiresElevation,
-        AdminMessage.AdminSignedOutElsewhere,
-    ],
-    execute: ({ key, revoked }) =>
-        Effect.gen(function* () {
-            const self = yield* Self;
-            yield* revoked ? self.AdminGroup.revoke({ params: { key } }) : self.AdminGroup.enable({ params: { key } });
-            return AdminMessage.CompletedAdminRowUpdate();
-        }).pipe(
-            Effect.catchTag("Unauthorized", () => Effect.succeed(AdminMessage.AdminSignedOutElsewhere())),
-            Effect.catchTag("Forbidden", () => Effect.succeed(AdminMessage.AdminRequiresElevation())),
-            Effect.catch(() => Effect.succeed(AdminMessage.FailedAdminAction({ problem: "actionFailed" })))
-        ),
-});
+const failed = (error: { readonly _tag: string }) =>
+    error._tag === "Unauthorized"
+        ? AdminPageMessage.FoundSignedOut()
+        : error._tag === "Forbidden"
+          ? AdminPageMessage.FoundForbidden()
+          : AdminPageMessage.FailedAction();
 
-const DeleteKeyAdmin = Command.define("DeleteKeyAdmin", {
-    args: { key: S.String },
-    messages: [
-        AdminMessage.CompletedAdminDelete,
-        AdminMessage.FailedAdminAction,
-        AdminMessage.AdminRequiresElevation,
-        AdminMessage.AdminSignedOutElsewhere,
-    ],
-    execute: ({ key }) =>
-        Effect.gen(function* () {
-            const self = yield* Self;
-            yield* self.AdminGroup.deleteKey({ params: { key } });
-            return AdminMessage.CompletedAdminDelete();
-        }).pipe(
-            Effect.catchTag("Unauthorized", () => Effect.succeed(AdminMessage.AdminSignedOutElsewhere())),
-            Effect.catchTag("Forbidden", () => Effect.succeed(AdminMessage.AdminRequiresElevation())),
-            Effect.catch(() => Effect.succeed(AdminMessage.FailedAdminAction({ problem: "actionFailed" })))
-        ),
-});
+const updated = Command.match({ onSuccess: () => AdminPageMessage.SucceededUpdate(), onFailure: failed });
 
-// UPDATE
-
-type AdminStep = readonly [AdminModel, ReadonlyArray<Command.Command<AdminMessage, never, Self>>];
-
-const starting = (model: AdminModel, busy: string): AdminModel =>
-    modifyFields(model, {
-        busy: () => Option.some(busy),
-        notice: Option.none,
-        problem: Option.none,
-        armedDelete: Option.none,
+const toggledScope = AdminPageDef.update("ToggledScope", ($, { scope }) => {
+    const catalog = AsyncResult.getOrElse($.queries.scopes, (): ReadonlyArray<CatalogGame> => []);
+    return $.evolve({
+        editor: (editor) =>
+            editor?._tag === "Scopes"
+                ? UiStruct.evolve(editor, { scopes: (scopes) => toggleScope(scopes, scope, catalog) })
+                : editor,
     });
+});
 
-const refetching = (model: AdminModel): AdminModel =>
-    modifyFields(model, { keys: (keys) => Option.getOrElse(AsyncData.revalidate(keys), () => keys) });
+const isPositiveInt = (value: number): boolean => Number.isInteger(value) && value > 0;
 
-export const updateAdmin = (model: AdminModel, message: AdminMessage, catalog: ReadonlyArray<CatalogGame>): AdminStep =>
-    Match.value(message).pipe(
-        Match.withReturnType<AdminStep>(),
-        Match.tagsExhaustive({
-            SettledAdminKeys: ({ result }) => [
-                modifyFields(model, { keys: AsyncData.settle(result), needsElevation: () => false }),
-                [],
-            ],
+const submittedEdit = AdminPageDef.update("SubmittedEdit", ($) => {
+    const { editor } = $.model;
+    if (editor === null) return $.model;
 
-            AdminRequiresElevation: () => [
-                modifyFields(model, { needsElevation: () => true, busy: Option.none, keys: () => AdminKeys.Idle() }),
-                [],
-            ],
+    return Editor.match(editor, {
+        Scopes: ({ key, scopes }) => $.combine(starting).run(SetKeyScopes.make({ key, scopes }).pipe(updated)),
+        RateLimit: (typed) => {
+            const limit = Number.parseInt(typed.limit, 10);
+            const windowSeconds = Number.parseInt(typed.windowSeconds, 10);
+            return isPositiveInt(limit) && isPositiveInt(windowSeconds)
+                ? $.combine(starting).run(SetKeyRateLimit.make({ key: typed.key, limit, windowSeconds }).pipe(updated))
+                : $.evolve({ problem: "rateLimitInvalid" });
+        },
+    });
+});
 
-            ClickedEditScopes: ({ key }) => {
-                const apiKey = AsyncData.getData(model.keys).pipe(
-                    Option.flatMap((keys) => Option.fromNullishOr(keys.find((found) => found.key === key)))
-                );
-                return [
-                    modifyFields(model, {
-                        rateLimitEditor: Option.none,
-                        scopesEditor: () =>
-                            Option.map(apiKey, (found) => ({ key, scopes: Array.from(found.scopes), scopeTab: "" })),
-                    }),
-                    [],
-                ];
-            },
-            ToggledAdminScope: ({ scope }) => [
-                modifyFields(model, {
-                    scopesEditor: Option.map((editor) =>
-                        modifyFields(editor, { scopes: (scopes) => toggleScope(scopes, scope, catalog) })
-                    ),
-                }),
-                [],
-            ],
-            SelectedAdminScopeTab: ({ game }) => [
-                modifyFields(model, {
-                    scopesEditor: Option.map((editor) => modifyFields(editor, { scopeTab: () => game })),
-                }),
-                [],
-            ],
-            ClickedEditRateLimit: ({ key }) => {
-                const apiKey = AsyncData.getData(model.keys).pipe(
-                    Option.flatMap((keys) => Option.fromNullishOr(keys.find((found) => found.key === key)))
-                );
-                return [
-                    modifyFields(model, {
-                        scopesEditor: Option.none,
-                        rateLimitEditor: () =>
-                            Option.map(apiKey, (found) => ({
-                                key,
-                                limit: `${found.rateLimitLimit}`,
-                                windowSeconds: `${Math.round(Duration.toSeconds(found.rateLimitWindow))}`,
-                            })),
-                    }),
-                    [],
-                ];
-            },
-            ChangedAdminLimit: ({ value }) => [
-                modifyFields(model, {
-                    rateLimitEditor: Option.map((editor) => modifyFields(editor, { limit: () => value })),
-                }),
-                [],
-            ],
-            ChangedAdminWindow: ({ value }) => [
-                modifyFields(model, {
-                    rateLimitEditor: Option.map((editor) => modifyFields(editor, { windowSeconds: () => value })),
-                }),
-                [],
-            ],
-            ClickedCancelAdminEdit: () => [
-                modifyFields(model, { scopesEditor: Option.none, rateLimitEditor: Option.none }),
-                [],
-            ],
-            SubmittedAdminEdit: () => {
-                if (Option.isSome(model.scopesEditor)) {
-                    const { key, scopes } = model.scopesEditor.value;
-                    return [starting(model, key), [SaveScopes({ key, scopes })]];
-                }
-
-                if (Option.isSome(model.rateLimitEditor)) {
-                    const { key, limit, windowSeconds } = model.rateLimitEditor.value;
-                    const parsedLimit = Number.parseInt(limit, 10);
-                    const parsedWindow = Number.parseInt(windowSeconds, 10);
-                    if (
-                        !Number.isInteger(parsedLimit) ||
-                        parsedLimit <= 0 ||
-                        !Number.isInteger(parsedWindow) ||
-                        parsedWindow <= 0
-                    ) {
-                        return [
-                            modifyFields(model, {
-                                problem: () => Option.some("rateLimitInvalid" as const),
-                            }),
-                            [],
-                        ];
-                    }
-                    return [
-                        starting(model, key),
-                        [SaveRateLimit({ key, limit: parsedLimit, windowSeconds: parsedWindow })],
-                    ];
-                }
-
-                return [model, []];
-            },
-
-            ClickedAdminSetRevoked: ({ key, revoked }) => [starting(model, key), [SetRevokedAdmin({ key, revoked })]],
-            ClickedAdminDelete: ({ key }) =>
-                Option.contains(model.armedDelete, key)
-                    ? [starting(model, key), [DeleteKeyAdmin({ key })]]
-                    : [modifyFields(model, { armedDelete: () => Option.some(key), problem: Option.none }), []],
-
-            CompletedAdminRowUpdate: () => [
-                modifyFields(refetching(model), {
-                    busy: Option.none,
-                    notice: () => Option.some("saved" as const),
-                    scopesEditor: Option.none,
-                    rateLimitEditor: Option.none,
-                }),
-                [FetchAdminKeys()],
-            ],
-            CompletedAdminDelete: () => [
-                modifyFields(refetching(model), {
-                    busy: Option.none,
-                    notice: () => Option.some("keyDeleted" as const),
-                }),
-                [FetchAdminKeys()],
-            ],
-
-            FailedAdminAction: ({ problem }) => [
-                modifyFields(model, { busy: Option.none, problem: () => Option.some(problem) }),
-                [],
-            ],
-            AdminSignedOutElsewhere: () => [modifyFields(model, { busy: Option.none }), []],
-        })
-    );
+// The first click arms the delete; only a second click on the same armed button
+// sends the request.
+const clickedDelete = AdminPageDef.update("ClickedDelete", ($, { key }) =>
+    $.model.armedDelete === key
+        ? $.combine(starting).run(
+              DeleteKey.make({ key }).pipe(
+                  Command.match({ onSuccess: () => AdminPageMessage.SucceededDelete(), onFailure: failed })
+              )
+          )
+        : $.evolve({ armedDelete: key, problem: null })
+);
 
 // VIEW
 
-/**
- * A scope a key holds, by name, with what it means on hover. A key may hold a
- * scope the catalog no longer lists, and that still shows, as itself.
- */
-const scopeChip = (h: HtmlBuilder<AppMessage>, descriptions: ReadonlyMap<string, string>, name: string): Html =>
-    h.span(
-        [
-            h.Class("font-mono bg-sky-light/40 text-sky-dark rounded px-2 py-0.5 text-base"),
-            h.Title(descriptions.get(name) ?? name),
-        ],
-        [name]
-    );
+/** Whether an action is running on the row, or on any row when none is given. */
+const isBusy = AdminPageDef.fragment(
+    (h, row?: { readonly key: string }): boolean =>
+        h.isRunning(SetKeyScopes, row) ||
+        h.isRunning(SetKeyRateLimit, row) ||
+        h.isRunning(RevokeKey, row) ||
+        h.isRunning(EnableKey, row) ||
+        h.isRunning(DeleteKey, row)
+);
 
 /**
  * The step-up is a server round trip, not an api call: the form posts the
  * password to the server, which sends the browser through tinyburg.app to
  * re-authorize with `towers:read`, and the outcome lands back on /admin.
  */
-const elevationForm = <M>(h: HtmlBuilder<M>, msgs: AdminMessages): Html =>
-    h.section(
-        [h.Class(card + " max-w-md")],
-        [
-            h.h2([h.Class("font-pixel mb-2 text-lg text-gray-800")], [msgs.stepUpHeading]),
-            h.p([h.Class("font-mono mb-6 text-lg text-gray-500")], [msgs.stepUpIntro]),
-            h.form(
-                [h.Method("post"), h.Action("/auth/elevate"), h.Class("flex flex-col gap-4")],
-                [
-                    h.input([
-                        h.Type("password"),
-                        h.Attribute("name", "password"),
-                        h.Attribute("autocomplete", "current-password"),
-                        h.Required(true),
-                        h.Class(
-                            "font-mono focus:border-sky-blue rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-xl outline-none"
-                        ),
-                        h.Placeholder(msgs.passwordPlaceholder),
-                    ]),
-                    h.button([h.Type("submit"), h.Class(primaryButton)], [msgs.elevate]),
-                ]
-            ),
-        ]
+const elevationForm = <M>(h: Html.H<M>, msgs: AdminMessages) =>
+    h.section.class(card + " max-w-md").children(
+        h.h2.class("font-pixel mb-2 text-lg text-gray-800").children(msgs.stepUpHeading),
+        h.p.class("font-mono mb-6 text-lg text-gray-500").children(msgs.stepUpIntro),
+        h.form
+            .class("flex flex-col gap-4")
+            .attrs({ method: "post", action: "/auth/elevate" })
+            .children(
+                h.input
+                    .class(
+                        "font-mono focus:border-sky-blue rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-xl outline-none"
+                    )
+                    .attrs({
+                        type: "password",
+                        name: "password",
+                        autocomplete: "current-password",
+                        required: "",
+                        placeholder: msgs.passwordPlaceholder,
+                    }),
+                h.button.class(primaryButton).attr("type", "submit").children(msgs.elevate)
+            )
     );
 
-const scopesEditorView = (
-    h: HtmlBuilder<AppMessage>,
-    msgs: AdminMessages,
-    shared: SharedMessages,
-    model: AdminModel,
-    selected: ReadonlyArray<string>,
-    catalog: ReadonlyArray<CatalogGame>
-): Html =>
-    h.div(
-        [h.Class("flex flex-col gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-3")],
-        [
+const scopesEditorView = AdminPageDef.fragment(
+    (
+        h,
+        msgs: AdminMessages,
+        shared: SharedMessages,
+        editor: Extract<Editor, { readonly _tag: "Scopes" }>,
+        catalog: ReadonlyArray<CatalogGame>
+    ) =>
+        h.div.class("flex flex-col gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-3").children(
             // Everything is on offer here: the admin is who grants the writes.
             scopePicker(h, {
                 catalog,
-                selected,
-                onToggle: (scope) => AdminMessage.ToggledAdminScope({ scope }),
+                selected: editor.scopes,
+                onToggle: (scope) => AdminPageMessage.ToggledScope({ scope }),
                 selectable: () => true,
-                activeGame: Option.getOrElse(
-                    Option.map(model.scopesEditor, (editor) => editor.scopeTab),
-                    () => ""
-                ),
-                onSelectGame: (game) => AdminMessage.SelectedAdminScopeTab({ game }),
+                activeGame: editor.scopeTab,
+                onSelectGame: (game) => AdminPageMessage.SelectedScopeTab({ game }),
             }),
-            h.div(
-                [h.Class("flex gap-2")],
-                [
-                    h.button(
-                        [
-                            h.Type("button"),
-                            h.Class(primaryButton),
-                            h.Disabled(selected.length === 0 || Option.isSome(model.busy)),
-                            h.OnClick(AdminMessage.SubmittedAdminEdit()),
-                        ],
-                        [msgs.saveScopes]
-                    ),
-                    h.button(
-                        [h.Type("button"), h.Class(quietButton), h.OnClick(AdminMessage.ClickedCancelAdminEdit())],
-                        [shared.cancel]
-                    ),
-                ]
-            ),
-        ]
-    );
+            h.div.class("flex gap-2").children(
+                h.button
+                    .class(primaryButton)
+                    .attr("type", "button")
+                    .disabled(editor.scopes.length === 0 || isBusy(h))
+                    .on("click", AdminPageMessage.SubmittedEdit())
+                    .children(msgs.saveScopes),
+                h.button
+                    .class(quietButton)
+                    .attr("type", "button")
+                    .on("click", AdminPageMessage.ClickedCancelEdit())
+                    .children(shared.cancel)
+            )
+        )
+);
 
-const rateLimitEditorView = (
-    h: HtmlBuilder<AppMessage>,
-    msgs: AdminMessages,
-    shared: SharedMessages,
-    model: AdminModel,
-    editor: { readonly limit: string; readonly windowSeconds: string }
-): Html => {
-    const field = (label: string, value: string, onInput: (value: string) => AppMessage): Html =>
-        h.label(
-            [h.Class("flex items-center gap-2")],
-            [
-                h.span([h.Class("font-mono text-lg text-gray-700")], [label]),
-                h.input([
-                    h.Type("text"),
-                    h.Attribute("inputmode", "numeric"),
-                    h.Class(
+const rateLimitEditorView = AdminPageDef.fragment(
+    (h, msgs: AdminMessages, shared: SharedMessages, editor: Extract<Editor, { readonly _tag: "RateLimit" }>) => {
+        const field = (label: string, value: string, onInput: (value: string) => typeof AdminPageMessage.Type) =>
+            h.label.class("flex items-center gap-2").children(
+                h.span.class("font-mono text-lg text-gray-700").children(label),
+                h.input
+                    .class(
                         "font-mono focus:border-sky-blue w-24 rounded-lg border-2 border-gray-300 bg-white px-2 py-1 text-lg outline-none"
-                    ),
-                    h.Value(value),
-                    h.OnInput(onInput),
-                ]),
-            ]
-        );
+                    )
+                    .attrs({ type: "text", inputmode: "numeric" })
+                    .value(value)
+                    .on("input", ({ value }) => onInput(value))
+            );
 
-    return h.div(
-        [h.Class("flex flex-wrap items-center gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-3")],
-        [
-            field(msgs.requestsLabel, editor.limit, (value) => AdminMessage.ChangedAdminLimit({ value })),
-            field(msgs.perSecondsLabel, editor.windowSeconds, (value) => AdminMessage.ChangedAdminWindow({ value })),
-            h.button(
-                [
-                    h.Type("button"),
-                    h.Class(primaryButton),
-                    h.Disabled(Option.isSome(model.busy)),
-                    h.OnClick(AdminMessage.SubmittedAdminEdit()),
-                ],
-                [msgs.saveLimit]
-            ),
-            h.button(
-                [h.Type("button"), h.Class(quietButton), h.OnClick(AdminMessage.ClickedCancelAdminEdit())],
-                [shared.cancel]
-            ),
-        ]
-    );
-};
+        return h.div
+            .class("flex flex-wrap items-center gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-3")
+            .children(
+                field(msgs.requestsLabel, editor.limit, (limit) => AdminPageMessage.UpdatedLimit({ limit })),
+                field(msgs.perSecondsLabel, editor.windowSeconds, (windowSeconds) =>
+                    AdminPageMessage.UpdatedWindow({ windowSeconds })
+                ),
+                h.button
+                    .class(primaryButton)
+                    .attr("type", "button")
+                    .disabled(isBusy(h))
+                    .on("click", AdminPageMessage.SubmittedEdit())
+                    .children(msgs.saveLimit),
+                h.button
+                    .class(quietButton)
+                    .attr("type", "button")
+                    .on("click", AdminPageMessage.ClickedCancelEdit())
+                    .children(shared.cancel)
+            );
+    }
+);
 
-const adminKeyRow = (
-    h: HtmlBuilder<AppMessage>,
-    msgs: AdminMessages,
-    shared: SharedMessages,
-    key: Key,
-    model: AdminModel,
-    catalog: ReadonlyArray<CatalogGame>,
-    descriptions: ReadonlyMap<string, string>
-): Html => {
-    const busy = Option.contains(model.busy, key.key);
-    const armed = Option.contains(model.armedDelete, key.key);
-    const editingScopes = model.scopesEditor.pipe(
-        Option.filter((editor) => editor.key === key.key),
-        Option.map((editor) => editor.scopes)
-    );
-    const editingRateLimit = model.rateLimitEditor.pipe(Option.filter((editor) => editor.key === key.key));
+const keyRow = AdminPageDef.fragment(
+    (
+        h,
+        msgs: AdminMessages,
+        shared: SharedMessages,
+        model: AdminPageModel,
+        key: Key,
+        catalog: ReadonlyArray<CatalogGame>,
+        descriptions: ReadonlyMap<string, string>
+    ) => {
+        const busy = isBusy(h, { key: key.key });
+        const armed = model.armedDelete === key.key;
+        const editor = model.editor?.key === key.key ? model.editor : null;
 
-    return h.keyed("div")(
-        `${key.id}`,
-        [
-            h.Class(
+        return h.div
+            .key(`${key.id}`)
+            .class(
                 key.revoked
                     ? "flex flex-col gap-3 rounded-lg border-2 border-red-200 bg-red-50/60 p-4"
                     : "flex flex-col gap-3 rounded-lg border-2 border-gray-300 bg-white p-4"
-            ),
-        ],
-        [
-            h.div(
-                [h.Class("flex flex-wrap items-center gap-2")],
-                [
-                    h.code([h.Class("font-mono min-w-0 flex-1 text-xl break-all text-gray-800")], [key.key]),
-                    key.revoked
-                        ? h.span(
-                              [h.Class("font-pixel rounded bg-red-700 px-2 py-1 text-[0.5rem] text-white")],
-                              [shared.revokedBadge]
-                          )
-                        : h.empty,
-                ]
-            ),
-            h.p(
-                [h.Class("font-mono text-base text-gray-500")],
-                [
+            )
+            .children(
+                h.div
+                    .class("flex flex-wrap items-center gap-2")
+                    .children(
+                        h.code.class("font-mono min-w-0 flex-1 text-xl break-all text-gray-800").children(key.key),
+                        key.revoked &&
+                            h.span
+                                .class("font-pixel rounded bg-red-700 px-2 py-1 text-[0.5rem] text-white")
+                                .children(shared.revokedBadge)
+                    ),
+                h.p.class("font-mono text-base text-gray-500").children(
                     Option.match(key.ownerSub, {
                         onSome: (sub) => msgs.owner(sub),
                         onNone: () => msgs.noOwner,
                     }),
-                    ...Option.match(key.description, {
-                        onSome: (description) => [` · ${description}`],
-                        onNone: () => [],
+                    Option.match(key.description, {
+                        onSome: (description) => ` · ${description}`,
+                        onNone: () => null,
                     }),
-                    ` · ${shared.rateLimit(key.rateLimitLimit, Math.round(Duration.toSeconds(key.rateLimitWindow)))}`,
-                ]
-            ),
-            h.div(
-                [h.Class("flex flex-wrap gap-1.5")],
-                Array.from(key.scopes, (scope) => scopeChip(h, descriptions, scope))
-            ),
-            ...Option.match(editingScopes, {
-                onSome: (selected) => [scopesEditorView(h, msgs, shared, model, selected, catalog)],
-                onNone: () => [],
-            }),
-            ...Option.match(editingRateLimit, {
-                onSome: (editor) => [rateLimitEditorView(h, msgs, shared, model, editor)],
-                onNone: () => [],
-            }),
-            h.div(
-                [h.Class("flex flex-wrap gap-2")],
-                [
-                    h.button(
-                        [
-                            h.Type("button"),
-                            h.Class(smallButton),
-                            h.Disabled(busy),
-                            h.OnClick(AdminMessage.ClickedEditScopes({ key: key.key })),
-                        ],
-                        [msgs.scopesButton]
-                    ),
-                    h.button(
-                        [
-                            h.Type("button"),
-                            h.Class(smallButton),
-                            h.Disabled(busy),
-                            h.OnClick(AdminMessage.ClickedEditRateLimit({ key: key.key })),
-                        ],
-                        [msgs.rateLimitButton]
-                    ),
-                    h.button(
-                        [
-                            h.Type("button"),
-                            h.Class(smallButton),
-                            h.Disabled(busy),
-                            h.OnClick(AdminMessage.ClickedAdminSetRevoked({ key: key.key, revoked: !key.revoked })),
-                        ],
-                        [busy ? "..." : key.revoked ? shared.reEnable : shared.revoke]
-                    ),
-                    h.button(
-                        [
-                            h.Type("button"),
-                            h.Class(dangerButton),
-                            h.Disabled(busy),
-                            h.OnClick(AdminMessage.ClickedAdminDelete({ key: key.key })),
-                        ],
-                        [busy ? "..." : armed ? shared.reallyDelete : shared.delete]
-                    ),
-                ]
-            ),
-        ]
-    );
-};
+                    ` · ${shared.rateLimit(key.rateLimitLimit, Math.round(Duration.toSeconds(key.rateLimitWindow)))}`
+                ),
+                h.div
+                    .class("flex flex-wrap gap-1.5")
+                    .children(Array.from(key.scopes, (scope) => scopeChip(h, descriptions, scope))),
+                editor?._tag === "Scopes" && scopesEditorView(h, msgs, shared, editor, catalog),
+                editor?._tag === "RateLimit" && rateLimitEditorView(h, msgs, shared, editor),
+                h.div.class("flex flex-wrap gap-2").children(
+                    h.button
+                        .class(smallButton)
+                        .attr("type", "button")
+                        .disabled(busy)
+                        .on("click", AdminPageMessage.ClickedEditScopes({ apiKey: key }))
+                        .children(msgs.scopesButton),
+                    h.button
+                        .class(smallButton)
+                        .attr("type", "button")
+                        .disabled(busy)
+                        .on("click", AdminPageMessage.ClickedEditRateLimit({ apiKey: key }))
+                        .children(msgs.rateLimitButton),
+                    h.button
+                        .class(smallButton)
+                        .attr("type", "button")
+                        .disabled(busy)
+                        .on("click", AdminPageMessage.ClickedSetRevoked({ key: key.key, revoked: !key.revoked }))
+                        .children(busy ? "..." : key.revoked ? shared.reEnable : shared.revoke),
+                    h.button
+                        .class(dangerButton)
+                        .attr("type", "button")
+                        .disabled(busy)
+                        .on("click", AdminPageMessage.ClickedDelete({ key: key.key }))
+                        .children(busy ? "..." : armed ? shared.reallyDelete : shared.delete)
+                )
+            );
+    }
+);
 
-const keysTable = (
-    h: HtmlBuilder<AppMessage>,
-    msgs: AdminMessages,
-    shared: SharedMessages,
-    model: AdminModel,
-    catalog: ReadonlyArray<CatalogGame>
-): Html => {
-    const descriptions = descriptionsOf(catalog);
-    const list = (keys: ReadonlyArray<Key>): Html =>
-        h.div(
-            [h.Class("flex flex-col gap-4")],
-            keys.length === 0
-                ? [h.p([h.Class("font-mono text-xl text-gray-600")], [msgs.emptyState])]
-                : keys.map((key) => adminKeyRow(h, msgs, shared, key, model, catalog, descriptions))
+/** Every key, as last read. `undefined` when no read has succeeded yet. */
+const keysTable = AdminPageDef.fragment(
+    (h, msgs: AdminMessages, shared: SharedMessages, model: AdminPageModel, keys: ReadonlyArray<Key> | undefined) => {
+        const catalog = AsyncResult.getOrElse(h.queries.scopes, (): ReadonlyArray<CatalogGame> => []);
+        const descriptions = descriptionsOf(catalog);
+        const status = (text: string, tone = "text-gray-600") => h.p.class(`font-mono text-xl ${tone}`).children(text);
+
+        return h.section
+            .class(card)
+            .children(
+                h.h2.class("font-pixel mb-2 text-lg text-gray-800").children(msgs.allKeysHeading),
+                h.p.class("font-mono mb-6 text-lg text-gray-500").children(msgs.allKeysIntro),
+                keys === undefined
+                    ? AsyncResult.isFailure(h.queries.keys)
+                        ? status(msgs.loadFailed, "text-red-700")
+                        : status(msgs.loading)
+                    : h.div
+                          .class("flex flex-col gap-4")
+                          .children(
+                              keys.length === 0
+                                  ? status(msgs.emptyState)
+                                  : keys.map((key) => keyRow(h, msgs, shared, model, key, catalog, descriptions))
+                          )
+            );
+    }
+);
+
+export const AdminPageNoDeps = AdminPageDef.make({
+    init: ($) => ({
+        notice: null,
+        problem: $.props.error === undefined ? null : "elevationFailed",
+        armedDelete: null,
+        editor: null,
+    }),
+    update: {
+        ClickedEditScopes: ($, { apiKey }) =>
+            $.evolve({
+                editor: Editor.Scopes({ key: apiKey.key, scopes: Array.from(apiKey.scopes), scopeTab: "" }),
+            }),
+        ToggledScope: toggledScope,
+        SelectedScopeTab: ($, { game }) =>
+            $.evolve({
+                editor: (editor) => (editor?._tag === "Scopes" ? UiStruct.evolve(editor, { scopeTab: game }) : editor),
+            }),
+        ClickedEditRateLimit: ($, { apiKey }) =>
+            $.evolve({
+                editor: Editor.RateLimit({
+                    key: apiKey.key,
+                    limit: `${apiKey.rateLimitLimit}`,
+                    windowSeconds: `${Math.round(Duration.toSeconds(apiKey.rateLimitWindow))}`,
+                }),
+            }),
+        UpdatedLimit: ($, { limit }) =>
+            $.evolve({
+                editor: (editor) => (editor?._tag === "RateLimit" ? UiStruct.evolve(editor, { limit }) : editor),
+            }),
+        UpdatedWindow: ($, { windowSeconds }) =>
+            $.evolve({
+                editor: (editor) =>
+                    editor?._tag === "RateLimit" ? UiStruct.evolve(editor, { windowSeconds }) : editor,
+            }),
+        ClickedCancelEdit: ($) => $.evolve({ editor: null }),
+        SubmittedEdit: submittedEdit,
+
+        ClickedSetRevoked: ($, { key, revoked }) =>
+            $.combine(starting).run(
+                revoked ? RevokeKey.make({ key }).pipe(updated) : EnableKey.make({ key }).pipe(updated)
+            ),
+        SucceededUpdate: ($) => $.evolve({ notice: "saved", editor: null }),
+        ClickedDelete: clickedDelete,
+        SucceededDelete: ($) => $.evolve({ notice: "keyDeleted" }),
+        FailedAction: ($) => $.evolve({ problem: "actionFailed" }),
+
+        FoundForbidden: ($) => $.run(ForgetKeys.make()),
+        // App owns the session and the navigation.
+        FoundSignedOut: ($) => $.emit(AdminPageEvents.SignedOutElsewhere()),
+    },
+    view: (h, model) => {
+        const { admin: msgs, shared } = messagesFor(h.props.language);
+        // The keys last read stay up while they are read again, and when
+        // reading them fails.
+        const keys = Option.getOrUndefined(AsyncResult.value(h.queries.keys));
+
+        return h.div.class("relative z-10 flex min-h-screen flex-col items-center p-8 pt-24").children(
+            h.div.class("flex w-full max-w-3xl flex-col gap-6").children(
+                h.div.class("flex flex-wrap items-center justify-between gap-3").children(
+                    h.h1.class("font-pixel text-dark-blue text-lg").children(msgs.heading),
+                    h.a
+                        .class(quietButton + " no-underline")
+                        .attr("href", "/keys")
+                        .children(msgs.yourKeysLink)
+                ),
+                model.notice !== null && banner(h, "notice", msgs.notices[model.notice]),
+                model.problem !== null && banner(h, "problem", msgs.problems[model.problem]),
+                keys === null ? elevationForm(h, msgs) : keysTable(h, msgs, shared, model, keys)
+            )
         );
+    },
+});
 
-    return h.section(
-        [h.Class(card)],
-        [
-            h.h2([h.Class("font-pixel mb-2 text-lg text-gray-800")], [msgs.allKeysHeading]),
-            h.p([h.Class("font-mono mb-6 text-lg text-gray-500")], [msgs.allKeysIntro]),
-            AsyncData.match(model.keys, {
-                onIdle: () => h.p([h.Class("font-mono text-xl text-gray-600")], [msgs.loading]),
-                onLoading: () => h.p([h.Class("font-mono text-xl text-gray-600")], [msgs.loading]),
-                onFailure: () => h.p([h.Class("font-mono text-xl text-red-700")], [msgs.loadFailed]),
-                onRefreshing: list,
-                onStale: ({ data }) => list(data),
-                onSuccess: list,
-            }),
-        ]
-    );
-};
-
-export const adminView = (
-    h: HtmlBuilder<AppMessage>,
-    msgs: AdminMessages,
-    shared: SharedMessages,
-    model: AdminModel,
-    scopes: ScopeCatalogData
-): Html => {
-    const catalog = Option.getOrElse(AsyncData.getData(scopes), (): ReadonlyArray<CatalogGame> => []);
-
-    return h.div(
-        [h.Class("relative z-10 flex min-h-screen flex-col items-center p-8 pt-24")],
-        [
-            h.div(
-                [h.Class("flex w-full max-w-3xl flex-col gap-6")],
-                [
-                    h.div(
-                        [h.Class("flex flex-wrap items-center justify-between gap-3")],
-                        [
-                            h.h1([h.Class("font-pixel text-dark-blue text-lg")], [msgs.heading]),
-                            h.a([h.Href("/keys"), h.Class(quietButton + " no-underline")], [msgs.yourKeysLink]),
-                        ]
-                    ),
-                    ...Option.match(model.notice, {
-                        onSome: (notice) => [banner(h, "notice", msgs.notices[notice])],
-                        onNone: () => [],
-                    }),
-                    ...Option.match(model.problem, {
-                        onSome: (problem) => [banner(h, "problem", msgs.problems[problem])],
-                        onNone: () => [],
-                    }),
-                    model.needsElevation ? elevationForm(h, msgs) : keysTable(h, msgs, shared, model, catalog),
-                ]
-            ),
-        ]
-    );
-};
+export const AdminPage = AdminPageNoDeps.pipe(
+    Component.provide(
+        Layer.mergeAll(
+            GetAdminKeys.layer,
+            GetScopes.layer,
+            SetKeyScopes.layer,
+            SetKeyRateLimit.layer,
+            RevokeKey.layer,
+            EnableKey.layer,
+            DeleteKey.layer,
+            ForgetKeys.layer
+        ).pipe(Layer.provide(Self.layer))
+    )
+);
