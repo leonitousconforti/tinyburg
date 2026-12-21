@@ -24,8 +24,8 @@ allowBuilds:
   frida: true
 
 overrides:
-  "@effect/docgen>typescript": "7.0.2"
-  "madge>typescript": "7.0.2"
+  "@effect/docgen>typescript": "7.1.2"
+  "madge>typescript": "7.1.2"
 
 peerDependencyRules:
   ignoreMissing:

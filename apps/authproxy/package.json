@@ -26,9 +26,9 @@
         "@yielded/auth": "0.1.0-beta.47",
         "@yielded/oauth": "0.1.0-beta.47",
         "effect": "4.2.1",
-        "redis": "6.3.1",
+        "redis": "6.4.0",
         "tailwindcss": "4.3.5",
-        "typescript": "7.0.2",
+        "typescript": "7.1.2",
         "vite": "8.4.4"
     },
     "devDependencies": {
