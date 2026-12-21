@@ -9,10 +9,10 @@ import { assert, describe, it } from "@effect/vitest";
 import * as Testing from "@tinyburg/shared-ui/Testing";
 
 import { App } from "../client/App.ts";
-import { READONLY_API_KEY } from "../domain/model.ts";
+import { NONE_API_KEY, READONLY_API_KEY } from "../domain/model.ts";
 import { props, provideApp, signedIn, signedOut } from "./fixtures.ts";
 
-// Made up, like every key here but the seeded one.
+// Made up, like every key here but the seeded ones.
 const botKey = "3f0a1c9e-7b52-4d18-9c6e-0a1b2c3d4e5f";
 const siteKey = "8d2e4b6a-1c3f-4e5d-a7b9-f0e1d2c3b4a5";
 
@@ -20,6 +20,7 @@ interface Key {
     readonly id: number;
     readonly key: string;
     readonly revoked: boolean;
+    readonly revokedByAdmin: boolean;
     readonly createdAt: string;
     readonly lastUsedAt: string;
     readonly scopes: ReadonlyArray<string>;
@@ -33,6 +34,7 @@ const bot: Key = {
     id: 1,
     key: botKey,
     revoked: false,
+    revokedByAdmin: false,
     createdAt: "2026-01-01T12:00:00.000Z",
     lastUsedAt: "2026-01-02T12:00:00.000Z",
     scopes: ["tinytower:read"],
@@ -69,31 +71,32 @@ const sentAs = <A>(schema: S.Codec<A, unknown>, { body }: HttpClientRequest.Http
         body._tag === "Uint8Array" ? new TextDecoder().decode(body.body) : ""
     );
 
-/** The keys as the server holds them, what can be done to the bot's, and what was. */
+/** The keys as the server holds them, what can be done to the first one, and what was. */
 const keeping = (...held: ReadonlyArray<Key>) => {
     const done: Array<unknown> = [];
+    const [first = bot] = held;
     let keys = held;
     const change = (what: unknown, fields: Partial<Key>) => {
         done.push(what);
-        keys = keys.map((each) => (each.key === botKey ? { ...each, ...fields } : each));
-        return Response.json({ ...bot, ...fields });
+        keys = keys.map((each) => (each.key === first.key ? { ...each, ...fields } : each));
+        return Response.json({ ...first, ...fields });
     };
     const network: Testing.Network = {
         ...base,
         [listKeys]: () => Response.json(keys),
-        [`PATCH /self/admin/keys/${botKey}/scopes`]: (request) => {
+        [`PATCH /self/admin/keys/${first.key}/scopes`]: (request) => {
             const { scopes } = sentAs(Scopes, request);
             return change({ scopes }, { scopes });
         },
-        [`PATCH /self/admin/keys/${botKey}/ratelimit`]: (request) => {
+        [`PATCH /self/admin/keys/${first.key}/ratelimit`]: (request) => {
             const { limit, window } = sentAs(RateLimit, request);
             return change({ limit, window }, { rateLimitLimit: limit, rateLimitWindow: `${window}` });
         },
-        [revokeBot]: () => change("revoke", { revoked: true }),
-        [`PUT /self/admin/keys/${botKey}/enable`]: () => change("enable", { revoked: false }),
-        [`DELETE /self/admin/keys/${botKey}`]: () => {
+        [`PUT /self/admin/keys/${first.key}/revoke`]: () => change("revoke", { revoked: true, revokedByAdmin: true }),
+        [`PUT /self/admin/keys/${first.key}/enable`]: () => change("enable", { revoked: false, revokedByAdmin: false }),
+        [`DELETE /self/admin/keys/${first.key}`]: () => {
             done.push("delete");
-            keys = keys.filter((each) => each.key !== botKey);
+            keys = keys.filter((each) => each.key !== first.key);
             return new Response(null);
         },
     };
@@ -308,11 +311,23 @@ describe("acting on a key", () => {
             const play = yield* open;
             yield* play.click("Revoke");
             yield* play.expect(status).toHaveText("Saved.");
-            yield* play.expect(Locator.text("Revoked")).toExist();
+            yield* play.expect(Locator.text("Revoked")).toHaveText("Revoked by an admin");
             yield* play.click("Re-enable");
             yield* play.expect(Locator.text("Revoked")).toBeAbsent();
             yield* play.expect(button("Revoke")).toExist();
             assert.deepStrictEqual(done, ["revoke", "enable"]);
+        }).pipe(provideApp("/admin", network));
+    });
+
+    it.effect("revokes one its owner revoked, so that only an admin can enable it", () => {
+        const { done, network } = keeping({ ...bot, revoked: true });
+        return Effect.gen(function* () {
+            const play = yield* open;
+            yield* play.expect(Locator.text("Revoked")).toHaveText("Revoked");
+            yield* play.click(button("Revoke"));
+            yield* play.expect(Locator.text("Revoked")).toHaveText("Revoked by an admin");
+            yield* play.expect(button("Re-enable")).toExist();
+            assert.deepStrictEqual(done, ["revoke"]);
         }).pipe(provideApp("/admin", network));
     });
 
@@ -335,9 +350,41 @@ describe("acting on a key", () => {
         }).pipe(provideApp("/admin", network));
     });
 
+    for (const [name, key] of [
+        ["none", NONE_API_KEY],
+        ["readonly", READONLY_API_KEY],
+    ] as const) {
+        it.effect(`takes every action on the seeded ${name} key`, () => {
+            const { done, network } = keeping({ ...seeded, key }, bot);
+            return Effect.gen(function* () {
+                const play = yield* open;
+                yield* play.click(inRow(key, "Revoke"));
+                yield* play.click(inRow(key, "Re-enable"));
+                yield* play.click(inRow(key, "Scopes"));
+                yield* play.click(scope("tinytower:write"));
+                yield* play.click("Save scopes");
+                yield* play.click(inRow(key, "Rate limit"));
+                yield* play.type(requests, "1");
+                yield* play.click("Save limit");
+                yield* play.click(inRow(key, "Delete"));
+                yield* play.click(inRow(key, "Really delete?"));
+
+                assert.deepStrictEqual(done, [
+                    "revoke",
+                    "enable",
+                    { scopes: ["tinytower:read", "tinytower:write"] },
+                    { limit: 1, window: 60_000 },
+                    "delete",
+                ]);
+                yield* play.expect(row(key)).toBeAbsent();
+                yield* play.expect(row(botKey)).toExist();
+            }).pipe(provideApp("/admin", network));
+        });
+    }
+
     it.effect("says when it did not work, until the next action", () => {
         let gone = true;
-        const { network } = keeping(bot, seeded);
+        const { network } = keeping(bot, site);
         return Effect.gen(function* () {
             const play = yield* open;
             yield* play.click(inRow(botKey, "Revoke"));
@@ -346,14 +393,15 @@ describe("acting on a key", () => {
             gone = false;
             yield* play.click(inRow(botKey, "Revoke"));
             yield* play.expect(alert).toBeAbsent();
+            yield* play.expect(status).toHaveText("Saved.");
 
-            // The api takes no action on a seeded key.
-            yield* play.click(inRow(READONLY_API_KEY, "Revoke"));
+            yield* play.click(inRow(siteKey, "Revoke"));
             yield* play.expect(status).toBeAbsent();
             yield* play.expect(alert).toHaveText("That didn't work. Please try again.");
         }).pipe(
             provideApp("/admin", {
                 ...network,
+                [`PUT /self/admin/keys/${siteKey}/revoke`]: () => Testing.failure(404, "NotFound"),
                 [revokeBot]: (request) => (gone ? Testing.failure(404, "NotFound") : network[revokeBot](request)),
             })
         );

@@ -1,7 +1,7 @@
 import { Context, Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiError, HttpApiGroup, HttpApiMiddleware } from "effect/http-api";
 
-import { ApiKey } from "../domain/model.ts";
+import { ApiKey, ApiKeyValue } from "../domain/model.ts";
 import { Session } from "../domain/sessions.ts";
 
 /**
@@ -101,6 +101,11 @@ const ScopesGroup = HttpApiGroup.make("ScopesGroup").add(
     })
 );
 
+/**
+ * What an owner may do to the keys they hold. Enabling, rotating and deleting
+ * answer Forbidden for a key an admin revoked. It stays, and counts towards how
+ * many keys its owner may hold.
+ */
 const SelfServiceGroup = HttpApiGroup.make("SelfServiceGroup")
     .add(
         HttpApiEndpoint.get("session", "/self/session", {
@@ -125,7 +130,7 @@ const SelfServiceGroup = HttpApiGroup.make("SelfServiceGroup")
     .add(
         HttpApiEndpoint.post("rotateKey", "/self/keys/:key/rotate", {
             params: { key: Schema.String.check(Schema.isUUID()) },
-            error: HttpApiError.NotFound,
+            error: [HttpApiError.NotFound, HttpApiError.Forbidden],
             success: ApiKey.json,
         })
     )
@@ -139,14 +144,14 @@ const SelfServiceGroup = HttpApiGroup.make("SelfServiceGroup")
     .add(
         HttpApiEndpoint.put("enableKey", "/self/keys/:key/enable", {
             params: { key: Schema.String.check(Schema.isUUID()) },
-            error: HttpApiError.NotFound,
+            error: [HttpApiError.NotFound, HttpApiError.Forbidden],
             success: ApiKey.json,
         })
     )
     .add(
         HttpApiEndpoint.delete("deleteKey", "/self/keys/:key", {
             params: { key: Schema.String.check(Schema.isUUID()) },
-            error: HttpApiError.NotFound,
+            error: [HttpApiError.NotFound, HttpApiError.Forbidden],
             success: Schema.Void,
         })
     )
@@ -160,7 +165,7 @@ const AdminGroup = HttpApiGroup.make("AdminGroup")
     )
     .add(
         HttpApiEndpoint.patch("scopes", "/self/admin/keys/:key/scopes", {
-            params: { key: Schema.String.check(Schema.isUUID()) },
+            params: { key: ApiKeyValue },
             payload: Schema.Struct({ scopes: Schema.Array(Schema.String) }),
             error: HttpApiError.NotFound,
             success: ApiKey.json,
@@ -168,7 +173,7 @@ const AdminGroup = HttpApiGroup.make("AdminGroup")
     )
     .add(
         HttpApiEndpoint.patch("rateLimit", "/self/admin/keys/:key/ratelimit", {
-            params: { key: Schema.String.check(Schema.isUUID()) },
+            params: { key: ApiKeyValue },
             payload: Schema.Struct({ limit: Schema.Int, window: Schema.DurationFromMillis }),
             error: HttpApiError.NotFound,
             success: ApiKey.json,
@@ -176,21 +181,21 @@ const AdminGroup = HttpApiGroup.make("AdminGroup")
     )
     .add(
         HttpApiEndpoint.put("revoke", "/self/admin/keys/:key/revoke", {
-            params: { key: Schema.String.check(Schema.isUUID()) },
+            params: { key: ApiKeyValue },
             error: HttpApiError.NotFound,
             success: ApiKey.json,
         })
     )
     .add(
         HttpApiEndpoint.put("enable", "/self/admin/keys/:key/enable", {
-            params: { key: Schema.String.check(Schema.isUUID()) },
+            params: { key: ApiKeyValue },
             error: HttpApiError.NotFound,
             success: ApiKey.json,
         })
     )
     .add(
         HttpApiEndpoint.delete("deleteKey", "/self/admin/keys/:key", {
-            params: { key: Schema.String.check(Schema.isUUID()) },
+            params: { key: ApiKeyValue },
             error: HttpApiError.NotFound,
             success: Schema.Void,
         })

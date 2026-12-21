@@ -48,11 +48,6 @@ export class GetAdminKeys extends Query.Service<GetAdminKeys>()("authproxy/GetAd
 
 // COMMANDS
 
-// The args name the key as a plain string where the api asks for a uuid: the
-// list also holds the two seeded keys, which are not uuids, and asking whether
-// a row is running encodes its args. An action on a seeded key fails when the
-// request is made.
-
 const action = {
     api: SelfServiceApi,
     client: Self,
@@ -369,7 +364,7 @@ const keyRow = AdminPageDef.fragment(
                         key.revoked &&
                             h.span
                                 .class("font-pixel rounded bg-red-700 px-2 py-1 text-[0.5rem] text-white")
-                                .children(shared.revokedBadge)
+                                .children(key.revokedByAdmin ? shared.revokedByAdminBadge : shared.revokedBadge)
                     ),
                 h.p.class("font-mono text-base text-gray-500").children(
                     Option.match(key.ownerSub, {
@@ -400,12 +395,14 @@ const keyRow = AdminPageDef.fragment(
                         .disabled(busy)
                         .on("click", AdminPageMessage.ClickedEditRateLimit({ apiKey: key }))
                         .children(msgs.rateLimitButton),
+                    // A key its owner revoked is still there to revoke, which
+                    // keeps the owner from enabling it again.
                     h.button
                         .class(smallButton)
                         .attr("type", "button")
                         .disabled(busy)
-                        .on("click", AdminPageMessage.ClickedSetRevoked({ key: key.key, revoked: !key.revoked }))
-                        .children(busy ? "..." : key.revoked ? shared.reEnable : shared.revoke),
+                        .on("click", AdminPageMessage.ClickedSetRevoked({ key: key.key, revoked: !key.revokedByAdmin }))
+                        .children(busy ? "..." : key.revokedByAdmin ? shared.reEnable : shared.revoke),
                     h.button
                         .class(dangerButton)
                         .attr("type", "button")
