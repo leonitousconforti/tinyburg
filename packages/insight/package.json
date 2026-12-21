@@ -49,13 +49,13 @@
         "check": "tsc -b tsconfig.json"
     },
     "dependencies": {
-        "@efffrida/frida-tools": "0.0.67",
-        "@efffrida/gplayapi": "0.0.41",
-        "@efffrida/il2cpp-bridge": "0.0.60",
-        "@efffrida/platform": "0.0.52",
-        "@efffrida/polyfills": "0.0.23",
-        "@efffrida/rpc": "0.0.71",
-        "frida": "17.26.2",
+        "@efffrida/frida-tools": "0.0.70",
+        "@efffrida/gplayapi": "0.0.44",
+        "@efffrida/il2cpp-bridge": "0.0.63",
+        "@efffrida/platform": "0.0.55",
+        "@efffrida/polyfills": "0.0.26",
+        "@efffrida/rpc": "0.0.74",
+        "frida": "17.32.1",
         "frida-il2cpp-bridge": "0.14.0"
     },
     "devDependencies": {

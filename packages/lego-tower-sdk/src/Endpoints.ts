@@ -34,8 +34,8 @@ import * as Scopes from "./Scopes.ts";
 
 /**
  * LEGO Tower player id. Unlike tt/pp/pt, LEGO Tower issues ids longer than 5
- * chars (e.g. `1QVVY7`), so the shared `PlayerId`
- * (max length 5) is too strict here.
+ * chars (e.g. `1QVVY7`). This schema allows up to 10, and the shared
+ * `NimblebitConfig.PlayerIdSchema` allows 6.
  *
  * @since 1.0.0
  * @category Schemas
