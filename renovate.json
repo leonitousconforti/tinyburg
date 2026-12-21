@@ -67,8 +67,6 @@
             "matchPackageNames": [
                 "effect",
                 "frida",
-                "foldkit",
-                "/^@foldkit//",
                 "/^@efffrida//",
                 "/^@effect//",
                 "/^@yielded//",

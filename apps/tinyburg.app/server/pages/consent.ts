@@ -1,5 +1,5 @@
 /**
- * The OIDC consent screen, server-rendered with Foldkit.
+ * The OIDC consent screen, rendered on the server.
  *
  * The page has to be server-rendered rather than a SPA route: during a
  * third-party authorization the browser holds no access token for the SPA to
@@ -7,7 +7,7 @@
  *
  * It used to be an HTML string with a hand-written `escapeHtml` applied at each
  * interpolation, which is a correctness question asked once per value and got
- * right by inspection. As a Foldkit view the same markup is typed and the
+ * right by inspection. As an Effect UI view the same markup is typed and the
  * escaping belongs to the serializer rather than to the author - which matters
  * here more than anywhere, because the page prints a client name and a redirect
  * host that whoever registered the client chose, to a visitor who is one click
@@ -18,7 +18,6 @@ import type { Effect } from "effect";
 
 import type { Language } from "@tinyburg/shared-ui/Internationalization";
 import type * as OAuthServer from "@yielded/auth/OAuthServer";
-import type { HtmlBuilder } from "foldkit/html";
 
 import * as StandalonePage from "@tinyburg/shared-ui/StandalonePage";
 import { Api } from "@tinyburg/tinyburg-sdk/Sdk";
@@ -75,29 +74,25 @@ const scopeDescriptions = (model: ConsentModel): ReadonlyArray<string> => {
  * @since 1.0.0
  * @category Views
  */
-export const view = (model: ConsentModel, h: HtmlBuilder<never>) => {
+export const view = (h: StandalonePage.H, model: ConsentModel) => {
     const messages = consentMessagesFor[model.language];
 
-    return {
-        title: messages.title(model.clientName),
-        lang: model.language,
-        body: StandalonePage.card(h, {}, [
-            h.h1([], [model.clientName]),
-            StandalonePage.lead(h, messages.wantsAccess),
-            StandalonePage.permissions(h, scopeDescriptions(model)),
-            StandalonePage.actions(h, {
-                action: model.action,
-                hidden: { csrf: model.csrf },
-                name: "decision",
-                buttons: [
-                    { value: "approve", label: messages.authorize, variant: "primary" },
-                    { value: "deny", label: messages.cancel, variant: "secondary" },
-                ],
-            }),
-            StandalonePage.footnote(h, messages.destination(model.redirectHost)),
-            h.p([h.Class("footnote")], [h.a([h.Href(model.loginPath)], [messages.switchAccount])]),
-        ]),
-    };
+    return StandalonePage.card(h, {}, [
+        h.h1(model.clientName),
+        StandalonePage.lead(h, messages.wantsAccess),
+        StandalonePage.permissions(h, scopeDescriptions(model)),
+        StandalonePage.actions(h, {
+            action: model.action,
+            hidden: { csrf: model.csrf },
+            name: "decision",
+            buttons: [
+                { value: "approve", label: messages.authorize, variant: "primary" },
+                { value: "deny", label: messages.cancel, variant: "secondary" },
+            ],
+        }),
+        StandalonePage.footnote(h, messages.destination(model.redirectHost)),
+        h.p.class("footnote").children(h.a.attr("href", model.loginPath).children(messages.switchAccount)),
+    ]);
 };
 
 /**
@@ -107,7 +102,12 @@ export const view = (model: ConsentModel, h: HtmlBuilder<never>) => {
  * @category Rendering
  */
 export const render = (model: ConsentModel): Effect.Effect<string> =>
-    StandalonePage.render({ model, view, favicon: true });
+    StandalonePage.render({
+        title: consentMessagesFor[model.language].title(model.clientName),
+        language: model.language,
+        view: (h) => view(h, model),
+        favicon: true,
+    });
 
 /**
  * Builds the page's model from what the OAuth server asks consent for.

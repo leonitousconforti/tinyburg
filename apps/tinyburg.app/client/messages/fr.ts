@@ -357,9 +357,8 @@ export const fr: Messages = {
         towersHeading: "Mes tours",
         linkATower: "+ Relier une tour",
         noTowers: "Aucune tour reliée pour l'instant",
-        noTowersDetailLong:
+        noTowersDetail:
             "Relie ta sauvegarde TinyTower pour synchroniser tes bitizens et commencer à échanger avec des joueurs du monde entier.",
-        noTowersDetailShort: "Relie ta sauvegarde TinyTower pour commencer à échanger.",
         loadingTowers: "Chargement de tes tours...",
         towersLoadFailed: "Nous n'avons pas pu charger tes tours. Réessaie.",
         linkedOn: (date) => `Reliée le ${date}`,

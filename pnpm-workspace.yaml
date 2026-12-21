@@ -35,14 +35,14 @@ peerDependencyRules:
   allowedVersions:
     typescript: "7"
     "@babel/core": "8"
+    # @efffrida/* pins the effect it was built with, and has no release for 4.2 yet
+    effect: "4"
 
 minimumReleaseAgeExclude:
   - "@yielded/*"
   - "@efffrida/*"
   - "@effect/*"
   - "effect"
-  - "@foldkit/*"
-  - "foldkit"
   - frida
 
 # effect and vitest: Frida's V8 runtime is built without ICU, so regexes using
@@ -51,5 +51,5 @@ minimumReleaseAgeExclude:
 patchedDependencies:
   "@yielded/jose@0.1.0-beta.47": patches/@yielded__jose@0.1.0-beta.47.patch
   "@yielded/oauth@0.1.0-beta.47": patches/@yielded__oauth@0.1.0-beta.47.patch
-  effect@4.1.2: patches/effect@4.1.2.patch
+  effect@4.2.1: patches/effect@4.2.1.patch
   vitest@5.1.2: patches/vitest@5.1.2.patch
