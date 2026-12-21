@@ -20,6 +20,6 @@
         "@types/frida-gum": "19.15.0",
         "@types/node": "26.6.12",
         "effect": "4.2.1",
-        "redis": "6.3.1"
+        "redis": "6.4.0"
     }
 }
