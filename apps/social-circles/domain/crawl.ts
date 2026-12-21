@@ -26,19 +26,39 @@ export class CrawlStateRepository extends Context.Service<CrawlStateRepository>(
         make: Effect.gen(function* () {
             const sql = yield* SqlClient.SqlClient;
 
-            /** Puts a newly consented player into the rotation, due immediately. */
+            /**
+             * Puts a newly consented player into the rotation, due immediately.
+             * A tower that moved to a new owner is already in it, and may have
+             * backed off for a day while nobody could read it.
+             *
+             * Everyone else in the game forgets the save they were last crawled
+             * at, so their next crawl looks at their friends again even if they
+             * have not played since: one of them may list this player, and until
+             * now that was a friend the study had to drop.
+             */
             const enroll = (game: GameId, playerId: PlayerId): Effect.Effect<void, SqlError.SqlError, never> =>
                 sql`
                     INSERT INTO crawl_state (game, player_id) VALUES (${game}, ${playerId})
-                    ON CONFLICT (game, player_id) DO NOTHING
-                `.pipe(Effect.asVoid);
+                    ON CONFLICT (game, player_id) DO UPDATE
+                    SET next_attempt_at = NOW(), consecutive_failures = 0, last_error = NULL
+                `.pipe(
+                    Effect.andThen(sql`
+                        UPDATE crawl_state
+                        SET last_save_version = NULL
+                        WHERE game = ${game} AND player_id <> ${playerId}
+                    `),
+                    Effect.asVoid
+                );
 
             /**
              * Players who are due for a crawl.
              *
              * Joined against live consent so a revoked player stops being
              * scheduled even if their crawl_state row has not been cleaned up
-             * yet. Consent is the gate, everywhere.
+             * yet. Consent is the gate, everywhere. Joined against a live grant
+             * too, because without one there is nobody to act as: those players
+             * would be skipped, still due, and first in line every round. They
+             * are due again once they sign in.
              */
             const due = SqlSchema.findAll({
                 Request: Schema.Finite,
@@ -49,6 +69,8 @@ export class CrawlStateRepository extends Context.Service<CrawlStateRepository>(
                         FROM crawl_state cs
                         JOIN consents c
                             ON c.game = cs.game AND c.player_id = cs.player_id AND c.revoked_at IS NULL
+                        JOIN tower_grants g
+                            ON g.tinyburg_user_id = c.tinyburg_user_id AND g.invalidated_at IS NULL
                         WHERE cs.next_attempt_at <= NOW()
                         ORDER BY cs.next_attempt_at ASC
                         LIMIT ${limit}

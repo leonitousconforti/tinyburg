@@ -10,7 +10,7 @@
  */
 
 import { Effect, Schema } from "effect";
-import { Activity, DurableClock, Workflow } from "effect/workflow";
+import { Activity, Workflow } from "effect/workflow";
 
 import { PlayerIdSchema } from "@tinyburg/nimblebit-sdk/NimblebitConfig";
 
@@ -35,15 +35,14 @@ export class ConsentRejected extends Schema.Error<ConsentRejected, { readonly br
     reason: Schema.String,
 }) {}
 
-/** How many times the first crawl is attempted before leaving it to the scheduler. */
-const FIRST_CRAWL_ATTEMPTS = 3;
-
 /**
  * @since 1.0.0
  * @category Workflows
  */
 export const ConsentWorkflow = Workflow.make("SocialCirclesConsent", {
     payload: {
+        /** The consent this run records, made up by the caller. */
+        consentId: Schema.String.check(Schema.isUUID()),
         tinyburgUserId: Schema.String.check(Schema.isUUID()),
         game: GameId,
         playerId: PlayerIdSchema,
@@ -54,12 +53,12 @@ export const ConsentWorkflow = Workflow.make("SocialCirclesConsent", {
     }),
     error: ConsentRejected,
     /**
-     * One enrollment per tower. A double-submitted consent form joins the
-     * existing execution instead of racing a second one. Keyed by game as well
-     * as player, because the same friend code in two games is two towers and
-     * enrolling one says nothing about the other.
+     * One run per consent, and not one per tower: a finished run answers for
+     * its key forever, so a tower that was refused once could never join, and
+     * one that left could never come back. A form submitted twice is two runs,
+     * which the unique index on live consents settles.
      */
-    idempotencyKey: ({ game, playerId }) => `${game}:${playerId}`,
+    idempotencyKey: ({ consentId }) => consentId,
 });
 
 /**
@@ -112,10 +111,12 @@ export const ConsentWorkflowLive = ConsentWorkflow.toLayer(
          * consent is withdrawn again rather than left standing for a player the
          * study never actually enrolled.
          */
-        yield* Activity.make({
+        const recorded = yield* Activity.make({
             name: "recordConsent",
+            success: Schema.Boolean,
             execute: Effect.orDie(
                 consents.grant({
+                    id: payload.consentId,
                     tinyburgUserId: payload.tinyburgUserId,
                     game: payload.game,
                     playerId: payload.playerId,
@@ -123,15 +124,16 @@ export const ConsentWorkflowLive = ConsentWorkflow.toLayer(
             ),
         }).pipe(
             ConsentWorkflow.withCompensation(() =>
-                Effect.ignore(
-                    consents.revoke({
-                        tinyburgUserId: payload.tinyburgUserId,
-                        game: payload.game,
-                        playerId: payload.playerId,
-                    })
-                )
+                Effect.ignore(consents.revoke({ id: payload.consentId, tinyburgUserId: payload.tinyburgUserId }))
             )
         );
+        if (!recorded) {
+            return yield* new ConsentRejected({
+                game: payload.game,
+                playerId: payload.playerId,
+                reason: "the requester signed out while joining",
+            });
+        }
 
         yield* Activity.make({
             name: "enrollCrawl",
@@ -142,36 +144,20 @@ export const ConsentWorkflowLive = ConsentWorkflow.toLayer(
          * A best-effort first pull so a new participant sees their circle
          * appear rather than waiting for the next scheduled round.
          *
-         * Deliberately not fatal. Nimblebit being unreachable is not a reason to
-         * undo somebody's consent, and the player is already in the rotation, so
-         * the scheduler will get them. The sleeps are durable, so this waits
-         * across a deploy instead of restarting the attempt count.
+         * Deliberately not fatal, and tried once. Nimblebit being unreachable is
+         * not a reason to undo somebody's consent, and the player is already in
+         * the rotation and due, so the scheduler tries again within minutes.
+         * Waiting here for another attempt would only keep the visitor, whose
+         * request waits for this run, looking at a spinner.
          */
-        let crawled = false;
-        for (let attempt = 1; attempt <= FIRST_CRAWL_ATTEMPTS; attempt = attempt + 1) {
-            const outcome = yield* Activity.make({
-                name: `firstCrawl-${attempt}`,
-                success: Schema.Boolean,
-                execute: crawl.crawlPlayer({ game: payload.game, playerId: payload.playerId }).pipe(
-                    Effect.map((result) => result._tag !== "Skipped"),
-                    Effect.catchCause((cause) =>
-                        Effect.as(Effect.logWarning("first crawl attempt failed", cause), false)
-                    )
-                ),
-            });
-
-            if (outcome) {
-                crawled = true;
-                break;
-            }
-
-            if (attempt < FIRST_CRAWL_ATTEMPTS) {
-                yield* DurableClock.sleep({
-                    name: `firstCrawlBackoff-${attempt}`,
-                    duration: `${attempt * 5} minutes`,
-                });
-            }
-        }
+        const crawled = yield* Activity.make({
+            name: "firstCrawl",
+            success: Schema.Boolean,
+            execute: crawl.crawlPlayer({ game: payload.game, playerId: payload.playerId }).pipe(
+                Effect.map((result) => result._tag !== "Skipped"),
+                Effect.catchCause((cause) => Effect.as(Effect.logWarning("first crawl failed", cause), false))
+            ),
+        });
 
         return { crawled };
     })
