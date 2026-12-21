@@ -1,6 +1,7 @@
 import type { HttpClientRequest } from "effect/http";
 
 import { Effect, Schema as S } from "effect";
+import { TestClock } from "effect/testing";
 import { Router } from "effect/ui";
 import { HtmlLocator, HtmlPlay, HtmlScene } from "effect/ui/html/testing";
 import { Locator } from "effect/ui/testing";
@@ -88,8 +89,8 @@ const give = under("You give", textbox);
 const want = under("You want", textbox);
 const theirCode = under("Their friend code", textbox);
 const yourCode = under("Your friend code", textbox);
-/** Named by its text: the label around the towers is what names the first one. */
-const tower = (playerId: string) => under("Your friend code", Locator.text(playerId));
+const towers = HtmlLocator.role("group", { name: "Your friend code" });
+const tower = (playerId: string) => button(playerId).pipe(Locator.inside(towers));
 const hours = under("Offer expires after (hours)", Locator.tag("input"));
 
 describe("the trades page", () => {
@@ -252,6 +253,15 @@ describe("proposing a trade", () => {
             })
         );
     });
+
+    it.effect("has no label that clicks a button", () =>
+        Effect.gen(function* () {
+            const play = yield* open;
+            yield* play.click("New Trade");
+            yield* play.expect(tower("AAAA")).toExist();
+            yield* play.expect(Locator.tag("button").pipe(Locator.inside(Locator.tag("label")))).toBeAbsent();
+        }).pipe(provideApp("/trades", network))
+    );
 
     it.effect("takes a friend code typed by hand, and makes an open offer without theirs", () => {
         let proposed: unknown;
@@ -557,6 +567,50 @@ describe("the page of a trade", () => {
             assert.deepStrictEqual(sent, [{ playerId: "BBBB" }]);
             yield* play.expect(HtmlLocator.role("heading", { name: "ZZZZ ⇄ BBBB" })).toExist();
         }).pipe(provideApp("/trades/trade-1", network));
+    });
+
+    it.effect("accepts an open offer with the visitor's only tower, without asking", () => {
+        const { network, sent } = treasury(openOffer, { accept: { state: "accepted" } });
+        return Effect.gen(function* () {
+            const play = yield* open;
+            yield* play.click("Accept Trade");
+            assert.deepStrictEqual(sent, [{ playerId: "AAAA" }]);
+        }).pipe(provideApp("/trades/trade-1", { ...network, "GET /v1/tinytower/accounts": () => linked("AAAA") }));
+    });
+
+    it.effect("follows a trade until it is finished", () => {
+        const { network } = treasury(openOffer, { accept: { state: "accepted" } });
+        let state = "proposed";
+        let asked = 0;
+        return Effect.gen(function* () {
+            const play = yield* open;
+            yield* play.click(button("AAAA"));
+            state = "accepted";
+            yield* play.click("Accept Trade");
+            yield* play.expect(status).toHaveText("Trade accepted - the treasury is escrowing it now.");
+
+            state = "releasing";
+            yield* TestClock.adjust("5 seconds");
+            yield* play.expect(Locator.text("Releasing")).toExist();
+            yield* play.expect(status).toExist();
+
+            state = "settled";
+            yield* TestClock.adjust("5 seconds");
+            yield* play.expect(Locator.text("Settled")).toExist();
+            yield* play.expect(status).toBeAbsent();
+
+            const before = asked;
+            yield* TestClock.adjust("1 minute");
+            assert.strictEqual(asked, before);
+        }).pipe(
+            provideApp("/trades/trade-1", {
+                ...network,
+                "GET /v1/treasury/trades/trade-1": () => {
+                    asked++;
+                    return Response.json({ trade: { ...openOffer, state }, legs: [], ledger: [] });
+                },
+            })
+        );
     });
 
     it.effect("accepts an open offer with a friend code typed by hand, once it is one", () => {
