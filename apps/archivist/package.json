@@ -4,7 +4,7 @@
     "private": true,
     "type": "module",
     "dependencies": {
-        "@effect-aws/client-s3": "2.0.0",
+        "@effect-aws/client-s3": "2.1.0",
         "@effect/platform-node": "4.2.1",
         "@efffrida/gplayapi": "0.0.44",
         "effect": "4.2.1",

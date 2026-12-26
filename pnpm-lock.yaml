@@ -256,8 +256,8 @@ importers:
   apps/archivist:
     dependencies:
       '@effect-aws/client-s3':
-        specifier: 2.0.0
-        version: 2.0.0(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+        specifier: 2.1.0
+        version: 2.1.0(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       '@effect/platform-node':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.4.0)
@@ -1243,13 +1243,13 @@ packages:
     resolution: {integrity: sha512-Xc3VhU02wqZ1HvHRJUwL09HkZSTvidqY5Ya0NXBSYOxAp+Ln9dcJr9fySI+CkONzP3PekQo9WdzCv0PGER/mOA==}
     engines: {node: '>=14.17.0'}
 
-  '@effect-aws/client-s3@2.0.0':
-    resolution: {integrity: sha512-ngWOCwP4LMsDmcGq40d3veDfQU8kPJdHGLg7zBrVzQjkx9j7jjDFg6QwgZbUgPIQk0rgyTRk8Gogp2BTz8SP9w==}
+  '@effect-aws/client-s3@2.1.0':
+    resolution: {integrity: sha512-FCFGloS4hxiqtDoBWzTbeg0uwkqTxCuFwgXBUpzaTKPgDc2rNgfkBhC5/pfoW+q5q7n7L5PWpAyGcWqYFedBSw==}
     peerDependencies:
       effect: '>=4.0.0-beta.66 <5.0.0'
 
-  '@effect-aws/commons@1.0.0':
-    resolution: {integrity: sha512-lxn1Cbyieo3rCAiovvQoJXZFpPYvLxHwYy0r8HFI65FeBiCvCrty822miSQKybItZdbqAcs2E34QQygX/Oialg==}
+  '@effect-aws/commons@1.1.0':
+    resolution: {integrity: sha512-sB3Wu7sbdZ5JpW7lPnG9FVd5DVkLZXs4PaPBcQtNTv8ClnUfKjEFJ9pyO/fsZMPGaGXxNScKNj6b4mddtq7Z2w==}
     peerDependencies:
       effect: '>=4.0.0-beta.66 <5.0.0'
 
@@ -3950,15 +3950,15 @@ snapshots:
 
   '@discoveryjs/json-ext@1.1.0': {}
 
-  '@effect-aws/client-s3@2.0.0(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
+  '@effect-aws/client-s3@2.1.0(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
     dependencies:
       '@aws-sdk/client-s3': 3.1164.0
       '@aws-sdk/s3-request-presigner': 3.1164.0
       '@aws-sdk/types': 3.975.0
-      '@effect-aws/commons': 1.0.0(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
+      '@effect-aws/commons': 1.1.0(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
       effect: 4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132)
 
-  '@effect-aws/commons@1.0.0(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
+  '@effect-aws/commons@1.1.0(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))':
     dependencies:
       '@smithy/protocol-http': 5.6.2
       '@smithy/smithy-client': 4.15.2
