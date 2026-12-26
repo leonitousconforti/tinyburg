@@ -55,15 +55,15 @@
         "@efffrida/platform": "0.0.55",
         "@efffrida/polyfills": "0.0.26",
         "@efffrida/rpc": "0.0.74",
-        "frida": "17.32.1",
+        "frida": "17.32.3",
         "frida-il2cpp-bridge": "0.14.0"
     },
     "devDependencies": {
         "@types/frida-gum": "19.15.0",
-        "effect": "4.2.1"
+        "effect": "4.2.2"
     },
     "peerDependencies": {
-        "effect": "4.2.1"
+        "effect": "4.2.2"
     },
     "engines": {
         "node": ">=24"
