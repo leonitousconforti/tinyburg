@@ -45,9 +45,9 @@
         "check": "tsc -b tsconfig.json"
     },
     "devDependencies": {
-        "effect": "4.2.1"
+        "effect": "4.2.2"
     },
     "peerDependencies": {
-        "effect": "4.2.1"
+        "effect": "4.2.2"
     }
 }

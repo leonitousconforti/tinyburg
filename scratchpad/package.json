@@ -7,10 +7,10 @@
         "@tinyburg/insight": "workspace:*",
         "@tinyburg/nimblebit-sdk": "workspace:*",
         "@tinyburg/tinytower-sdk": "workspace:*",
-        "@yielded/auth": "0.1.0-beta.47"
+        "@yielded/auth": "0.1.0-beta.50"
     },
     "devDependencies": {
-        "@effect/platform-node": "4.2.1",
+        "@effect/platform-node": "4.2.2",
         "@efffrida/frida-tools": "0.0.70",
         "@efffrida/gplayapi": "0.0.44",
         "@efffrida/il2cpp-bridge": "0.0.63",
@@ -19,7 +19,7 @@
         "@efffrida/rpc": "0.0.74",
         "@types/frida-gum": "19.15.0",
         "@types/node": "26.6.12",
-        "effect": "4.2.1",
+        "effect": "4.2.2",
         "redis": "6.4.0"
     }
 }

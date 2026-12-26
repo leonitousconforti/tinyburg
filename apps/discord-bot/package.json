@@ -7,14 +7,14 @@
         "start": "node index.ts"
     },
     "dependencies": {
-        "@effect/platform-node": "4.2.1",
-        "@effect/sql-pg": "4.2.1",
+        "@effect/platform-node": "4.2.2",
+        "@effect/sql-pg": "4.2.2",
         "@tinyburg/shared-ui": "workspace:*",
         "@tinyburg/tinyburg-sdk": "workspace:*",
-        "@yielded/auth": "0.1.0-beta.47",
-        "@yielded/oauth": "0.1.0-beta.47",
+        "@yielded/auth": "0.1.0-beta.50",
+        "@yielded/oauth": "0.1.0-beta.50",
         "dfx": "1.1.2",
-        "effect": "4.2.1",
+        "effect": "4.2.2",
         "redis": "6.4.0",
         "typescript": "7.1.2"
     }
