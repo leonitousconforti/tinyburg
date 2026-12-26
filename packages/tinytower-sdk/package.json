@@ -63,7 +63,7 @@
         "effect": "4.2.1",
         "frida-il2cpp-bridge": "0.14.0",
         "redis": "6.4.0",
-        "vite": "8.4.4",
+        "vite": "8.4.6",
         "vitest": "5.1.2"
     },
     "peerDependencies": {
