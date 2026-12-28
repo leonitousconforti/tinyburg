@@ -118,9 +118,10 @@ with a known state and hit the callback:
 DB="postgres://postgres@127.0.0.1:54323/discord_bot"
 STATE=whatever
 HASH=$(node -e "console.log(require('node:crypto').createHash('sha256').update('$STATE').digest('base64url'))")
-psql "$DB" -c "INSERT INTO discord_pending_links (state_hash, code_verifier, discord_user_id, interaction_token)
-               VALUES ('$HASH','verifier','555000111','tok')"
-curl -s "http://localhost:3003/discord/callback?code=fake&state=$STATE"
+ISSUER=https://tinyburg.app # the bot's TINYBURG_ISSUER
+psql "$DB" -c "INSERT INTO discord_pending_links (state_hash, code_verifier, nonce, discord_user_id, interaction_token)
+               VALUES ('$HASH','verifier','nonce','555000111','tok')"
+curl -s "http://localhost:3003/discord/callback?code=fake&state=$STATE&iss=$ISSUER"
 ```
 
 The first call gets as far as `token exchange failed` in the log, which
@@ -144,16 +145,17 @@ app, not behind a chat command.
 ## Scheduled sweeps
 
 A pending link is a `/link` that was started and never finished; the row holds
-a PKCE verifier and an interaction token. They are swept hourly by
-`cluster/sweepers.ts`.
+a PKCE verifier and an interaction token. Expired ones are deleted hourly by
+`pg_cron`, in a job registered by `migrations/0002_add_cleanup_jobs.ts`.
 
-It was previously a fiber forked inside the links repository, which is correct
-only while exactly one process is running - which is also the only way this bot
-can run, since a second instance sharing the token fights the first over the
-global command list. `ClusterCron` states that constraint rather than relying
-on it, so the day a second replica does come up the sweep does not double-run
-while the gateway question is dealt with separately. The `SingleRunner` in
-`cluster/runtime.ts` creates its own `cluster_*` tables on first boot.
+Claiming a pending link already checks its expiry, so the sweep only keeps
+unused secrets from piling up. It runs inside the database, so it keeps going
+while the bot is down. It needs a Postgres with `pg_cron` in
+`shared_preload_libraries` and `cron.database_name` pointed at the bot's
+database, which `nix/dev.nix` configures.
+
+Run only one instance of the bot: each one sharing the token would answer every
+interaction.
 
 ## The callback page
 
