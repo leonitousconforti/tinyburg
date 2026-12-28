@@ -218,6 +218,18 @@ const formField = <M>(h: Html.H<M>, label: string, control: View.Input<M>, hint?
             hint !== undefined && h.span.class(hintClass).children(hint)
         );
 
+/** Like {@link formField} for a row of buttons: a label would click the first of them. */
+const formGroup = <M>(h: Html.H<M>, label: string, buttons: View.Input<M>, hint?: string) =>
+    h.div
+        .class("flex flex-col gap-1")
+        .attr("role", "group")
+        .attr("aria-label", label)
+        .children(
+            h.span.class(labelClass).children(label),
+            buttons,
+            hint !== undefined && h.span.class(hintClass).children(hint)
+        );
+
 const updatedForm = (change: Partial<ProposeForm>) => TradesPageMessage.UpdatedForm({ change });
 
 const kindSelect = <M>(h: Html.H<M>, msgs: TradesMessages, value: SpliceKind, onPick: (kind: SpliceKind) => M) =>
@@ -308,7 +320,7 @@ const proposeForm = TradesPageDef.fragment((h, msgs: TradesMessages, form: Propo
         .class("flex flex-col gap-4")
         .on("submit", TradesPageMessage.SubmittedPropose())
         .children(
-            formField(
+            formGroup(
                 h,
                 msgs.mechanismLabel,
                 h.div.class("flex gap-2").children(
@@ -325,7 +337,7 @@ const proposeForm = TradesPageDef.fragment((h, msgs: TradesMessages, form: Propo
                 )
             ),
             towers.length > 0
-                ? formField(
+                ? formGroup(
                       h,
                       msgs.yourTowerLabel,
                       h.div
