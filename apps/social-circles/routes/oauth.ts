@@ -6,13 +6,9 @@
  * is required). The protocol is `@yielded/oauth`'s, through the client in
  * `services/tinyburg.ts`; what is left here is the cookies and the session.
  *
- * The round trip yields two different tokens with two different jobs, and they
- * are stored separately on purpose:
- *
- * - the **access token** rides the browser session and lets the dashboard ask
- *   the provider, right now, which towers this visitor owns.
- * - the **refresh token** goes in `tower_grants` and is what the scheduled
- *   crawl uses hours later.
+ * Of what the round trip yields, the refresh token is what is kept. It goes in
+ * `tower_grants`, where both the dashboard and the scheduled crawl get their
+ * access tokens from (`services/towers.ts`).
  */
 
 import { DateTime, Effect, Layer, Option, Redacted, Schema } from "effect";
@@ -21,11 +17,11 @@ import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import * as OAuth from "@yielded/oauth/OAuth";
 
 import { CookiePolicy, SESSION_COOKIE_NAME, maybeCurrentSession } from "../cookies.ts";
-import { randomSecret, seal, sha256 } from "../crypto.ts";
+import { randomSecret, sha256 } from "../crypto.ts";
 import { REQUIRED_SCOPES } from "../domain/games.ts";
-import { GrantsRepository } from "../domain/grants.ts";
 import { SessionsRepository } from "../domain/sessions.ts";
 import { TinyburgClient } from "../services/tinyburg.ts";
+import { TinyburgTowers } from "../services/towers.ts";
 
 const STATE_COOKIE_NAME = "social_circles_oauth_state";
 const CODE_VERIFIER_COOKIE_NAME = "social_circles_oauth_code_verifier";
@@ -144,6 +140,19 @@ const expireSpentCookies = (response: HttpServerResponse.HttpServerResponse) =>
         );
     });
 
+/** Ends the session this browser holds, if any, and the grant with it unless it is still needed. */
+const endCurrentSession = Effect.gen(function* () {
+    const cookies = yield* CookiePolicy;
+    const request = yield* HttpServerRequest.HttpServerRequest;
+
+    const sessionToken = Option.fromNullishOr(request.cookies[cookies.name(SESSION_COOKIE_NAME)]);
+    if (Option.isNone(sessionToken)) return;
+
+    const tokenHash = yield* sha256(sessionToken.value);
+    const ended = yield* SessionsRepository.use((repo) => repo.revokeSessionByTokenHash(tokenHash));
+    if (Option.isSome(ended)) yield* TinyburgTowers.use((towers) => towers.releaseGrant(ended.value));
+}).pipe(Effect.ignore);
+
 const callback = (tinyburg: TinyburgClient["Service"]) =>
     Effect.gen(function* () {
         // Taken before anything else, so the id token is judged against when
@@ -257,54 +266,23 @@ const callback = (tinyburg: TinyburgClient["Service"]) =>
             return yield* failed("invalid_oauth_session");
         }
 
-        const now = yield* DateTime.now;
-
-        /**
-         * The access token is what makes the dashboard work today. Sealed, so
-         * the sessions table is not a pile of live provider credentials.
-         * tinyburg.app always states a lifetime; a token that came without one
-         * is stored as already spent rather than trusted indefinitely.
-         */
-        yield* seal(Redacted.value(tokens.accessToken)).pipe(
-            Effect.flatMap((ciphertext) =>
-                SessionsRepository.use((repo) =>
-                    repo.setAccessToken({
-                        sessionId: maybeSession.value.id,
-                        ciphertext,
-                        expiresAt: DateTime.toDateUtc(DateTime.addDuration(now, `${tokens.expiresIn ?? 0} seconds`)),
-                    })
-                )
-            ),
-            // A session without a stored token still signs the visitor in; the
-            // dashboard will just report that it cannot reach the provider,
-            // which is more useful than failing the whole sign-in.
-            Effect.catchCause((cause) => Effect.logWarning("could not store the provider access token", cause))
-        );
+        // The new cookie replaces the old one, so after this nothing could end
+        // the session it named, and its grant would be kept for it.
+        yield* endCurrentSession;
 
         /**
          * Only present when the study's registration at tinyburg.app includes
-         * `offline_access`. Without it this is skipped and background crawling
-         * stays blocked, which is the honest state of things rather than a
-         * silent half-configuration.
+         * `offline_access`. Without one the visitor is signed in but the study
+         * cannot act for them, so the dashboard says it cannot reach the
+         * provider, which is more useful than failing the whole sign-in.
          */
         yield* Option.match(Option.fromUndefinedOr(tokens.refreshToken), {
             onNone: () =>
-                Effect.logInfo(
-                    "the provider issued no refresh token, so scheduled crawling stays unavailable for this user"
-                ),
+                Effect.logWarning("the provider issued no refresh token, so the study cannot read this user's towers"),
             onSome: (refreshToken) =>
-                seal(Redacted.value(refreshToken)).pipe(
-                    Effect.flatMap((ciphertext) =>
-                        GrantsRepository.use((repo) =>
-                            repo.upsert({
-                                tinyburgUserId: identity.sub,
-                                refreshTokenCiphertext: ciphertext,
-                                scope: SCOPES.join(" "),
-                            })
-                        )
-                    ),
-                    Effect.catchCause((cause) => Effect.logWarning("could not store the towers grant", cause))
-                ),
+                TinyburgTowers.use((towers) =>
+                    towers.storeGrant({ tinyburgUserId: identity.sub, refreshToken, scope: SCOPES.join(" ") })
+                ).pipe(Effect.catchCause((cause) => Effect.logWarning("could not store the towers grant", cause))),
         });
 
         return yield* HttpServerResponse.redirect(returnTo).pipe(
@@ -321,22 +299,16 @@ const callback = (tinyburg: TinyburgClient["Service"]) =>
     }).pipe(Effect.satisfiesErrorType<never>());
 
 /**
- * Signing out drops the browser session only.
+ * Signing out drops the browser session, and the grant with it unless it is
+ * still needed.
  *
- * The `tower_grants` row deliberately survives: it is what keeps the crawl
- * running for a participant who signed out of the dashboard but has not
- * withdrawn from the study. Withdrawing is a separate, explicit act, and it is
- * the purge workflow that removes the grant.
+ * It is for a participant: it keeps the crawl running while they are away, and
+ * withdrawing from the study is a separate, explicit act. For anybody else the
+ * dashboard was its only use.
  */
 const logout = Effect.gen(function* () {
     const cookies = yield* CookiePolicy;
-    const request = yield* HttpServerRequest.HttpServerRequest;
-
-    const sessionToken = Option.fromNullishOr(request.cookies[cookies.name(SESSION_COOKIE_NAME)]);
-    if (Option.isSome(sessionToken)) {
-        const tokenHash = yield* sha256(sessionToken.value);
-        yield* SessionsRepository.use((repo) => repo.revokeSessionByTokenHash(tokenHash)).pipe(Effect.ignore);
-    }
+    yield* endCurrentSession;
 
     return yield* HttpServerResponse.expireCookie(HttpServerResponse.redirect("/"), cookies.name(SESSION_COOKIE_NAME), {
         httpOnly: true,

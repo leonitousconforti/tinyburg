@@ -42,6 +42,8 @@ export class PurgeFailed extends Schema.Error<PurgeFailed, { readonly brand: uni
  */
 export const PurgeWorkflow = Workflow.make("SocialCirclesPurge", {
     payload: {
+        /** The consent being withdrawn. */
+        consentId: Schema.String.check(Schema.isUUID()),
         tinyburgUserId: Schema.String.check(Schema.isUUID()),
         game: GameId,
         playerId: PlayerIdSchema,
@@ -53,12 +55,12 @@ export const PurgeWorkflow = Workflow.make("SocialCirclesPurge", {
     }),
     error: PurgeFailed,
     /**
-     * Two requests for the same tower collapse into one execution. A user
-     * hammering the delete button gets one purge, not five racing ones.
-     * Withdrawing one game's tower leaves the same person's other games alone,
-     * so the key names the game too.
+     * Two requests to withdraw the same consent collapse into one execution. A
+     * user hammering the delete button gets one purge, not five racing ones.
+     * The key is the consent and not the tower, because a tower that joins
+     * again and leaves again has a second purge coming.
      */
-    idempotencyKey: ({ game, playerId }) => `${game}:${playerId}`,
+    idempotencyKey: ({ consentId }) => consentId,
 });
 
 /**
@@ -82,7 +84,7 @@ export const PurgeWorkflowLive = PurgeWorkflow.toLayer(
         yield* Activity.make({
             name: "revokeConsent",
             execute: consents
-                .revoke({ tinyburgUserId: payload.tinyburgUserId, game: payload.game, playerId: payload.playerId })
+                .revoke({ id: payload.consentId, tinyburgUserId: payload.tinyburgUserId })
                 .pipe(Effect.asVoid, Effect.orDie),
         });
 
@@ -93,30 +95,22 @@ export const PurgeWorkflowLive = PurgeWorkflow.toLayer(
             execute: Effect.orDie(purge.countFootprint(payload.game, payload.playerId)),
         });
 
-        yield* Activity.make({
+        const erased = yield* Activity.make({
             name: "erasePlayer",
+            success: Schema.Boolean,
             execute: Effect.orDie(purge.erasePlayer(payload.game, payload.playerId)),
         });
-
-        yield* Activity.make({
-            name: "eraseGrant",
-            execute: Effect.orDie(purge.eraseGrant(payload.tinyburgUserId)),
-        });
+        const removed = erased ? footprint : { events: 0, edges: 0 };
 
         /**
-         * Best effort by design. Losing our copy of the grant is what actually
-         * stops us using it; telling the provider is courtesy, and a provider
-         * outage must not strand a deletion that is otherwise complete.
+         * The grant belongs to the person rather than to this tower: their other
+         * towers may still be taking part, and the dashboard they are looking at
+         * lists their towers with it. So this usually leaves it alone, and
+         * signing out is what ends it.
          */
         yield* Activity.make({
-            name: "revokeUpstreamGrant",
-            execute: towers
-                .revokeGrant(payload.tinyburgUserId)
-                .pipe(
-                    Effect.catchCause((cause) =>
-                        Effect.logWarning("upstream grant revocation failed, local grant is already gone", cause)
-                    )
-                ),
+            name: "releaseGrant",
+            execute: Effect.orDie(towers.releaseGrant(payload.tinyburgUserId)),
         });
 
         /**
@@ -137,12 +131,12 @@ export const PurgeWorkflowLive = PurgeWorkflow.toLayer(
                     playerId: payload.playerId,
                     tinyburgUserId: payload.tinyburgUserId,
                     requestedAt: DateTime.toDateUtc(payload.requestedAt),
-                    edgesRemoved: footprint.edges,
-                    eventsRemoved: footprint.events,
+                    edgesRemoved: removed.edges,
+                    eventsRemoved: removed.events,
                 })
             ),
         });
 
-        return { edgesRemoved: footprint.edges, eventsRemoved: footprint.events };
+        return { edgesRemoved: removed.edges, eventsRemoved: removed.events };
     })
 );

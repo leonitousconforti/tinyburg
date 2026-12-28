@@ -19,6 +19,9 @@ export const sha256 = (value: string): Effect.Effect<string> =>
 export const randomSecret = (): string =>
     Array.from(crypto.getRandomValues(new Uint8Array(48)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
+/** A random UUID, for an id that has to exist before its row does. */
+export const randomId = (): string => crypto.randomUUID();
+
 /**
  * The key that protects stored refresh tokens.
  *

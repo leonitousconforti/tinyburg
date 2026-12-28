@@ -18,7 +18,9 @@ Three rules follow from this and are enforced in the schema, not left to good in
 
 ## Deleting your data
 
-Withdraw consent from the study's dashboard. That starts a purge that removes every event, edge, and aggregate that mentions you, refreshes the published views so you disappear from exports, and drops the stored grant. It runs as a durable workflow, so it finishes even if the process restarts partway, and it writes a receipt recording that it completed.
+Withdraw consent from the study's dashboard. That starts a purge that removes every event, edge, and aggregate that mentions you, and refreshes the published views so you disappear from exports. It runs as a durable workflow, so it finishes even if the process restarts partway, and it writes a receipt recording that it completed.
+
+The stored grant belongs to your Tinyburg account rather than to one tower: the crawl needs it while any of your towers is taking part, and the dashboard needs it to list your towers while you are signed in. Once neither is true, usually when you sign out after withdrawing your last tower, the study deletes it and revokes it at tinyburg.app.
 
 ## What the dataset actually is
 
@@ -39,7 +41,7 @@ One process runs everything, on a single-node Effect cluster backed by the same 
 | `services/ratelimit.ts`   | The single global pacer for everything that reaches Nimblebit                      |
 | `services/tinyburg.ts`    | The study's client at tinyburg.app, on `@yielded/oauth`                            |
 | `services/towers.ts`      | The OAuth client against tinyburg.app's `towers` API                               |
-| `routes/oauth.ts`         | The sign-in round trip, and where the two tokens get stored                        |
+| `routes/oauth.ts`         | The sign-in round trip, and where the grant gets stored                            |
 | `routes/selfservice.ts`   | The dashboard's cookie-session api                                                 |
 | `domain/games.ts`         | Which games exist, and how (or whether) each one's friends list can be read        |
 | `shared/games.ts`         | The game vocabulary both the server and the browser hold: ids, names, keys         |
@@ -65,7 +67,7 @@ node --env-file=.env index.ts
 | Env var                         | Meaning                                                       |
 | ------------------------------- | ------------------------------------------------------------- |
 | `DATABASE_URL`                  | Postgres connection string (required)                         |
-| `GRANT_SEALING_KEY`             | Encrypts stored access and refresh tokens (required)          |
+| `GRANT_SEALING_KEY`             | Encrypts stored refresh tokens (required)                     |
 | `NODE_ENV`                      | Set `development` for plain http cookies; otherwise `__Host-` |
 | `PORT`/`HOST`                   | Listen address, default `3002`/`0.0.0.0`                      |
 | `TINYBURG_ISSUER`               | The OIDC provider, default `https://tinyburg.app`             |
@@ -102,7 +104,7 @@ offline_access
 
 Two leaves per game rather than the whole `<game>:read` branch, so a research project can see which towers a participant linked and read their saves, and nothing else.
 
-Refresh tokens are **rotated** at the provider, with reuse detection: each one is good for exactly one exchange, and presenting a spent token revokes the whole family. `services/towers.ts` therefore stores the replacement on every refresh, and marks the grant invalid if it cannot, since a lost replacement is an unrecoverable grant.
+Refresh tokens are **rotated** at the provider, with reuse detection: each one is good for exactly one exchange, and presenting a spent token revokes the whole family. `services/towers.ts` therefore does one exchange at a time per participant, reuses the access token it yields until it is about to expire, stores the replacement on every refresh, and marks the grant invalid if it cannot, since a lost replacement is an unrecoverable grant.
 
 Rotation does not extend a grant. tinyburg.app honours one for at most 30 days from the sign in that started it, and no longer than the participant's tinyburg.app session at the time. After that the crawl sees the grant refused, and it resumes once the participant signs in again.
 
