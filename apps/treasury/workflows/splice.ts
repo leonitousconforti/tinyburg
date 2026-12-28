@@ -447,11 +447,13 @@ export const SpliceWorkflowLive = SpliceWorkflow.toLayer(
         /**
          * One guarded push. The version check is check-then-act against a
          * live game, so the confirm screen tells players to close their game;
-         * a sync in the gap aborts here with nothing lost. The push marker is
-         * written before the push goes out, and that is what tells a moved
-         * version apart: with no marker it is the player syncing, with one it
-         * may be this push having landed (a crash, or a failure whose answer
-         * was lost).
+         * a sync in the gap aborts here with nothing lost. Other trades are
+         * kept out of the gap (`oneAtATime`), so of two splices made from the
+         * same version the second finds it moved and stops as a conflict. The
+         * push marker is written before the push goes out, and that is what
+         * tells a moved version apart: with no marker it is the player syncing
+         * or another trade, with one it may be this push having landed (a
+         * crash, or a failure whose answer was lost).
          *
          * - `pushed`: the spliced save went up; `savedId` is the version it
          *   left behind, if that could be read back.
@@ -488,7 +490,7 @@ export const SpliceWorkflowLive = SpliceWorkflow.toLayer(
                     if (version.value !== pulledId) {
                         return attempted
                             ? maybe(`the ${side}'s save changed after a push was attempted`)
-                            : nothing(`the ${side}'s tower synced during the trade`);
+                            : nothing(`the ${side}'s tower changed during the trade`);
                     }
 
                     yield* Effect.orDie(splices.markPushStarted({ tradeId: payload.tradeId, side }));
@@ -512,7 +514,7 @@ export const SpliceWorkflowLive = SpliceWorkflow.toLayer(
                     yield* Effect.ignore(ledger.append({ tradeId: payload.tradeId, event: `splice_pushed_${side}` }));
                     const savedId = yield* Effect.option(tinyburg.checkVersion(tower));
                     return { outcome: "pushed" as const, reason: "", savedId: Option.getOrNull(savedId) };
-                }),
+                }).pipe(tinyburg.oneAtATime(owner.playerId)),
             });
 
         const proposerPushed = yield* push(
@@ -560,7 +562,7 @@ export const SpliceWorkflowLive = SpliceWorkflow.toLayer(
                         ledger.append({ tradeId: payload.tradeId, event: "splice_restored_proposer" })
                     );
                     return { restored: true, reason: "" };
-                }),
+                }).pipe(tinyburg.oneAtATime(trade.proposerPlayerId)),
             });
             if (!restored.restored) {
                 return yield* needsReview(`${counterpartyPushed.reason}, and ${restored.reason}`);

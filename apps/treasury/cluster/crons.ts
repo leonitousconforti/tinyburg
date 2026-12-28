@@ -1,7 +1,7 @@
 /**
  * The treasury's scheduled side: refunding escrows that stalled, resuming
- * sagas that stopped on a failure, and reconciling the book against the
- * vault's actual gift queue.
+ * sagas that stopped on a failure (or never started), and reconciling the
+ * book against the vault's actual gift queue.
  *
  * None of these crons does the real work itself. The expiry sweep hands
  * trades to the refund saga, the resume sweep hands stopped sagas back to
@@ -100,6 +100,11 @@ const sagaFor = (trade: Trade): Saga =>
  * saga if it is suspended on a failure; the saga replays from its journal
  * and retries the step that failed. A saga that keeps failing is resumed
  * (and logged) every sweep, which is the alert.
+ *
+ * It also starts the saga of a trade that both sides agreed to and that never
+ * got one: the accept (or the second confirmation of a splice) commits before
+ * the saga starts, so a crash, or a visitor leaving, in between would strand
+ * the trade until it expires.
  */
 const resume = ClusterCron.make({
     name: "treasury-resume",
@@ -112,8 +117,17 @@ const resume = ClusterCron.make({
             const saga = sagaFor(trade);
             const executionId = yield* saga.executionId({ tradeId: trade.id });
             const result = yield* saga.poll(executionId);
-            // No answer yet: the saga is running, or was never started.
-            if (Option.isNone(result)) continue;
+            // No answer yet: the saga is running, or was never started. Only
+            // a trade still in the state it was agreed in can be without one,
+            // and executing it again just joins the one that is running.
+            if (Option.isNone(result)) {
+                if (trade.state === "accepted") {
+                    yield* GiftEscrowWorkflow.execute({ tradeId: trade.id }, { discard: true });
+                } else if (trade.state === "awaiting_confirmation") {
+                    yield* SpliceWorkflow.execute({ tradeId: trade.id }, { discard: true });
+                }
+                continue;
+            }
             if (result.value._tag === "Complete") {
                 yield* Effect.logWarning(
                     `trade ${trade.id} is still ${trade.state}, but its ${saga._tag} saga has finished`

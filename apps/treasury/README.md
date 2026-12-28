@@ -16,7 +16,9 @@ vault tower, and a gift trade runs
    (`/auth/connect`). The item sits in the vault's gift queue, unclaimed.
    The leg is marked `sent` _before_ the send, and only while the trade is
    still escrowing, so a refund always sees every deposit that may be on
-   its way.
+   its way. It goes back to `pending` only when the send is known never to
+   have left; one whose answer was lost stays `sent` for the next step to
+   look for.
 2. **Verify** - the vault's queue is polled until both deposits appear,
    matched against the agreed contents _exactly_ (sender, type, and the item
    string verbatim - the bait-and-switch check). A gift another leg already
@@ -38,7 +40,9 @@ A **save-splice** trade instead pulls both saves, moves the agreed items
 or carry), and pushes both back. It only runs after _both_ parties confirm on
 the web app, cloud snapshots of both originals are pushed first, and each
 push is guarded by a version check so a player who kept playing aborts the
-splice rather than losing progress.
+splice rather than losing progress. Pushes to one tower take turns, check
+included, so of two splices made from the same save only the first lands and
+the second aborts the same way.
 
 The edit itself is the tinytower-sdk's `Splice`. Each side's items are taken
 out of that side's _original_ save, so nobody can hand over something they
@@ -97,9 +101,10 @@ _trader's_ grant - claiming via api on a player's own tower destroys the item
 
 An api-sent gift is not debited from the sender's save, so a gift trade
 duplicates both items; this is inherent to the channel and the UI says so.
-Sends cannot be deduplicated either: a send whose answer is lost (or a crash
-right after one) is sent again, so a rare retry can forward an item twice.
-Splice trades are the non-duplicating path.
+The vault's sends cannot be deduplicated either: one whose answer is lost (or
+a crash right after one) is sent again, so a rare retry can forward an item
+twice. A deposit in the same spot is not sent again; the vault's queue says
+whether it arrived. Splice trades are the non-duplicating path.
 
 ## Pieces
 
@@ -176,11 +181,13 @@ prefix.
   hours; both are ops signals, not automatic actions. Only the refund saga
   marks a leg `lost`, after looking at the queue itself.
 - **Stuck sagas:** every ten minutes the resume sweep looks at trades in
-  flight (`escrowing`, `escrowed`, `releasing`, `refunding`, `executing`)
-  that have not moved for fifteen minutes, and resumes their saga if it
-  suspended on a failure. Each resume logs a warning with the cause, so a
-  saga that keeps failing shows up every sweep. A trade still in flight
-  whose saga has finished is logged too.
+  flight (`accepted`, `escrowing`, `escrowed`, `releasing`, `refunding`,
+  `executing`, and splices both sides confirmed) that have not moved for
+  fifteen minutes, and resumes their saga if it suspended on a failure. Each
+  resume logs a warning with the cause, so a saga that keeps failing shows up
+  every sweep. A trade still in flight whose saga has finished is logged too,
+  and one whose saga never started (a crash right after the accept or the
+  second confirmation) has it started.
 - **Splices for manual review:** a splice push that failed in a way that may
   still have landed is never undone automatically. The trade fails with a
   `needs manual review:` reason and a `splice_needs_review` ledger entry;

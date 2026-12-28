@@ -147,9 +147,10 @@ export class TradesRepository extends Context.Service<TradesRepository>()(
             });
 
             /**
-             * Records one side's splice confirmation. `WHERE ... IS NULL` makes a
-             * double click a no-op rather than a second consent, and the returned
-             * row is how the caller learns whether both sides have now confirmed.
+             * Records one side's splice confirmation, unless the trade has
+             * expired. `WHERE ... IS NULL` makes a double click a no-op rather
+             * than a second consent, and the returned row is how the caller
+             * learns whether both sides have now confirmed.
              */
             const confirmSplice = (options: {
                 readonly tradeId: string;
@@ -160,13 +161,15 @@ export class TradesRepository extends Context.Service<TradesRepository>()(
                         ? sql`
                         UPDATE trades SET proposer_confirmed_at = NOW(), updated_at = NOW()
                         WHERE id = ${options.tradeId} AND mechanism = 'splice'
-                          AND state = 'awaiting_confirmation' AND proposer_confirmed_at IS NULL
+                          AND state = 'awaiting_confirmation' AND expires_at > NOW()
+                          AND proposer_confirmed_at IS NULL
                         RETURNING *
                     `
                         : sql`
                         UPDATE trades SET counterparty_confirmed_at = NOW(), updated_at = NOW()
                         WHERE id = ${options.tradeId} AND mechanism = 'splice'
-                          AND state = 'awaiting_confirmation' AND counterparty_confirmed_at IS NULL
+                          AND state = 'awaiting_confirmation' AND expires_at > NOW()
+                          AND counterparty_confirmed_at IS NULL
                         RETURNING *
                     `;
                 return Effect.flatMap(confirm, (rows) =>
@@ -239,14 +242,21 @@ export class TradesRepository extends Context.Service<TradesRepository>()(
 
             /**
              * Trades a saga is (or should be) moving, untouched for a while:
-             * where the resume sweep looks for sagas that stopped on a failure.
+             * where the resume sweep looks for sagas that stopped on a failure,
+             * or that a trade both sides agreed to never got.
              */
             const inFlight = SqlSchema.findAll({
                 Request: Schema.Struct({ limit: Schema.Int, idleMinutes: Schema.Int }),
                 Result: Trade,
                 execute: ({ limit, idleMinutes }) => sql`
                 SELECT * FROM trades
-                WHERE state IN ('escrowing', 'escrowed', 'releasing', 'refunding', 'executing')
+                WHERE (
+                      state IN ('accepted', 'escrowing', 'escrowed', 'releasing', 'refunding', 'executing')
+                      OR (
+                          state = 'awaiting_confirmation'
+                          AND proposer_confirmed_at IS NOT NULL AND counterparty_confirmed_at IS NOT NULL
+                      )
+                  )
                   AND updated_at < NOW() - make_interval(mins => ${idleMinutes})
                 ORDER BY updated_at
                 LIMIT ${limit}

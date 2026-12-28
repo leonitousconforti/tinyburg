@@ -23,7 +23,7 @@ import { ItemSpec } from "@tinyburg/treasury-sdk/Sdk";
 import { LedgerRepository } from "../domain/ledger.ts";
 import { LegsRepository } from "../domain/legs.ts";
 import { TradesRepository } from "../domain/trades.ts";
-import { TinyburgApi } from "../services/tinyburg.ts";
+import { TinyburgApi, type TowerGrantUnusable, type TowerUnavailable } from "../services/tinyburg.ts";
 import { Vault } from "../services/vault.ts";
 import { RefundWorkflow } from "./refund.ts";
 import { awaitDeposits, untilTheVaultAnswers } from "./vaultSteps.ts";
@@ -32,6 +32,10 @@ import { awaitDeposits, untilTheVaultAnswers } from "./vaultSteps.ts";
 const VERIFY_LOOKS = 6;
 
 const decodeItemSpec = Schema.decodeEffect(Schema.fromJsonString(ItemSpec));
+
+/** Whether a failed send is known not to have left, rather than to have gone unanswered. */
+const neverSent = (error: TowerGrantUnusable | TowerUnavailable): boolean =>
+    error._tag === "TowerGrantUnusable" || error.refused;
 
 /**
  * @since 1.0.0
@@ -184,8 +188,11 @@ export const GiftEscrowWorkflowLive = GiftEscrowWorkflow.toLayer(
          * its send, and only while the trade is still escrowing: a refund
          * that claimed the trade first stops the deposit from leaving, and
          * one that claims it after sees the deposit as on its way and waits
-         * for it. A failure here reports rather than throwing: whether to
-         * refund depends on what the *other* side already did.
+         * for it. A send whose answer was lost is on its way too: it may have
+         * landed, so it is neither repeated nor taken back, and the watch on
+         * the vault's queue finds out. Only a send that never left counts as
+         * failed, and reports rather than throwing: whether to refund depends
+         * on what the *other* side already did.
          */
         let stopped: { readonly outcome: "refused" | "failed"; readonly reason: string } | undefined;
         for (const leg of tradeLegs) {
@@ -213,8 +220,8 @@ export const GiftEscrowWorkflowLive = GiftEscrowWorkflow.toLayer(
                             itemType: leg.itemType,
                             item: leg.itemStr,
                         })
-                        .pipe(Effect.retry({ times: 2 }), Effect.result);
-                    if (sent._tag === "Failure") {
+                        .pipe(Effect.retry({ times: 2, while: neverSent }), Effect.result);
+                    if (sent._tag === "Failure" && neverSent(sent.failure)) {
                         // Nothing went out, so the leg is not on its way.
                         yield* Effect.orDie(legs.transition({ legId: leg.id, from: ["sent"], to: "pending" }));
                         yield* Effect.ignore(
@@ -228,7 +235,12 @@ export const GiftEscrowWorkflowLive = GiftEscrowWorkflow.toLayer(
                         return { outcome: "failed" as const, reason: sent.failure.reason };
                     }
                     yield* Effect.ignore(
-                        ledger.append({ tradeId: payload.tradeId, legId: leg.id, event: "deposit_sent" })
+                        ledger.append({
+                            tradeId: payload.tradeId,
+                            legId: leg.id,
+                            event: sent._tag === "Failure" ? "deposit_unanswered" : "deposit_sent",
+                            detail: sent._tag === "Failure" ? sent.failure.reason : undefined,
+                        })
                     );
                     return { outcome: "sent" as const, reason: "" };
                 }),
