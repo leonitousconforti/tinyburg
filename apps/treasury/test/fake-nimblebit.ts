@@ -66,7 +66,7 @@ const towerFor = (playerId: string): FakeTower => {
     const existing = towers.get(playerId);
     if (existing !== undefined) return existing;
     const created: FakeTower = {
-        authKey: crypto.randomBytes(16).toString("hex"),
+        authKey: crypto.randomUUID(),
         email: `${playerId.toLowerCase()}@fake.invalid`,
         save: undefined,
         snapshots: [],

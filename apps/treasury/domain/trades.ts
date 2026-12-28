@@ -63,20 +63,22 @@ export class TradesRepository extends Context.Service<TradesRepository>()(
             });
 
             /**
-             * The trades a visitor sees: both sides of their own, plus the open
-             * offers anyone could take. Open offers past their expiry are not
+             * The trades a visitor sees: both sides of their own, plus the
+             * offers they could take, which are the open ones and those
+             * addressed to one of their towers. Offers past their expiry are not
              * anyone's business anymore, but a participant keeps seeing their
              * trade whatever state it reaches.
              */
             const listForUser = SqlSchema.findAll({
-                Request: uuid,
+                Request: Schema.Struct({ userId: uuid, playerIds: Schema.Array(PlayerIdSchema) }),
                 Result: Trade,
-                execute: (userId) => sql`
+                execute: ({ playerIds, userId }) => sql`
                 SELECT * FROM trades
                 WHERE proposer_user_id = ${userId}
                    OR counterparty_user_id = ${userId}
                    OR (state = 'proposed' AND counterparty_user_id IS NULL
-                       AND counterparty_player_id IS NULL AND expires_at > NOW())
+                       AND (counterparty_player_id IS NULL OR counterparty_player_id = ANY(${playerIds}::text[]))
+                       AND expires_at > NOW())
                 ORDER BY created_at DESC
                 LIMIT 100
             `,
@@ -84,7 +86,7 @@ export class TradesRepository extends Context.Service<TradesRepository>()(
 
             /**
              * The open offers anyone could take, newest first: what the public
-             * market lists, so the same rows `listForUser` adds for everyone.
+             * market lists, and what `listForUser` adds for everyone.
              */
             const openOffers = SqlSchema.findAll({
                 Request: Schema.Struct({ limit: Schema.Int }),

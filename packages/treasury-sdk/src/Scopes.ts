@@ -62,7 +62,7 @@ export const GrantStatus: OAuthScope.Described = {
  */
 export const ListTrades: OAuthScope.Described = {
     name: OAuthScope.make("treasury:list_trades"),
-    description: "List your trades and the open offers you could accept",
+    description: "List your trades and the offers you could accept",
 };
 
 /**
