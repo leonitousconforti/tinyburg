@@ -14,7 +14,12 @@ const keyFor = (options: {
     readonly name: string;
 }): string => `${prefixFor(options.bundleIdentifier)}${options.versionCode}/${options.name}`;
 
-export const highestArchivedVersion = Effect.fnUntraced(function* (bundleIdentifier: BundleIdentifier) {
+// Stored next to a version's files once they are all in. The files go up one
+// at a time, so without it an interrupted version looks like a finished one
+const completeMarker = ".complete";
+
+/** The version to start archiving from: one that was interrupted, or else the one after the highest. */
+export const firstUnarchivedVersion = Effect.fnUntraced(function* (bundleIdentifier: BundleIdentifier) {
     const s3 = yield* S3;
     const bucket = yield* bucketName;
 
@@ -39,9 +44,29 @@ export const highestArchivedVersion = Effect.fnUntraced(function* (bundleIdentif
 
     const versionCodes = Array.map(parsedNames, ([_prefix, versionCode]) => versionCode);
 
-    return Array.isReadonlyArrayNonEmpty(versionCodes)
-        ? Option.some(Array.max(versionCodes, Order.BigInt))
-        : Option.none();
+    if (!Array.isReadonlyArrayNonEmpty(versionCodes)) {
+        return 0n;
+    }
+
+    // Versions are archived in order, so only the highest is worth another go.
+    // An unfinished one below it is one Google Play had stopped serving
+    const highest = Array.max(versionCodes, Order.BigInt);
+    const isComplete = yield* s3
+        .headObject({
+            Bucket: bucket,
+            Key: keyFor({ bundleIdentifier, versionCode: highest, name: completeMarker }),
+        })
+        .pipe(
+            Effect.as(true),
+            Effect.catchTag("NotFound", () => Effect.succeed(false))
+        );
+
+    if (isComplete) {
+        return highest + 1n;
+    }
+
+    yield* Effect.logWarning(`${bundleIdentifier} version ${highest} is only partly archived`);
+    return highest;
 });
 
 export const archiveToS3 = Effect.fnUntraced(function* (options: {
@@ -77,14 +102,17 @@ export const archiveToS3 = Effect.fnUntraced(function* (options: {
             Match.exhaustive
         );
 
+        // A `getObject` whose body is never read holds on to its connection,
+        // and the client stalls once it has 50 of those
         const maybeExistingUpload = yield* Effect.flatMap(S3, (s3) =>
-            s3.getObject({
+            s3.headObject({
                 Bucket: bucket,
                 Key: keyFor({ ...options, name }),
+                ChecksumMode: "ENABLED",
             })
         ).pipe(
             Effect.flatMap(Effect.succeedSome),
-            Effect.catchTag("NoSuchKey", () => Effect.succeedNone)
+            Effect.catchTag("NotFound", () => Effect.succeedNone)
         );
 
         // If the upload already exists, let's just check its integrity
@@ -124,4 +152,14 @@ export const archiveToS3 = Effect.fnUntraced(function* (options: {
             `Successfully uploaded ${options.bundleIdentifier}/${name} version ${options.versionCode} to S3`
         );
     }
+
+    yield* S3.use((s3) =>
+        s3.putObject({
+            ACL: "private",
+            Bucket: bucket,
+            ContentLength: 0,
+            Body: "",
+            Key: keyFor({ ...options, name: completeMarker }),
+        })
+    );
 });
