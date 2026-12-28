@@ -608,6 +608,9 @@ importers:
       '@effect/platform-node':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.4.0)
+      '@effect/vitest':
+        specifier: 4.2.1
+        version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(vitest@5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4))
       '@efffrida/il2cpp-bridge':
         specifier: 0.0.63
         version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
@@ -632,6 +635,12 @@ importers:
       redis:
         specifier: 6.4.0
         version: 6.4.0
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4)
 
   packages/bitprints: {}
 
@@ -644,6 +653,9 @@ importers:
       '@effect/platform-node':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.4.0)
+      '@effect/vitest':
+        specifier: 4.2.1
+        version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(vitest@5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4))
       '@efffrida/il2cpp-bridge':
         specifier: 0.0.63
         version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
@@ -668,6 +680,12 @@ importers:
       redis:
         specifier: 6.4.0
         version: 6.4.0
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4)
 
   packages/doorman: {}
 
@@ -714,6 +732,9 @@ importers:
       '@effect/platform-node':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.4.0)
+      '@effect/vitest':
+        specifier: 4.2.1
+        version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(vitest@5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4))
       '@efffrida/il2cpp-bridge':
         specifier: 0.0.63
         version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
@@ -738,6 +759,12 @@ importers:
       redis:
         specifier: 6.4.0
         version: 6.4.0
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4)
 
   packages/nimblebit-sdk:
     devDependencies:
@@ -754,6 +781,9 @@ importers:
       '@effect/platform-node':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.4.0)
+      '@effect/vitest':
+        specifier: 4.2.1
+        version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(vitest@5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4))
       '@efffrida/il2cpp-bridge':
         specifier: 0.0.63
         version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
@@ -778,6 +808,12 @@ importers:
       redis:
         specifier: 6.4.0
         version: 6.4.0
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4)
 
   packages/pocket-trains-sdk:
     dependencies:
@@ -788,6 +824,9 @@ importers:
       '@effect/platform-node':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.4.0)
+      '@effect/vitest':
+        specifier: 4.2.1
+        version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(vitest@5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4))
       '@efffrida/il2cpp-bridge':
         specifier: 0.0.63
         version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
@@ -812,6 +851,12 @@ importers:
       redis:
         specifier: 6.4.0
         version: 6.4.0
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4)
 
   packages/tinyburg-sdk:
     dependencies:
@@ -906,6 +951,9 @@ importers:
       '@effect/platform-node':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(redis@6.4.0)
+      '@effect/vitest':
+        specifier: 4.2.1
+        version: 4.2.1(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))(vitest@5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4))
       '@efffrida/il2cpp-bridge':
         specifier: 0.0.63
         version: 0.0.63(effect@4.2.1(patch_hash=bb3b600aca0483b520c5998874e4dac78a1d9494b875234b13cd57877eb45132))
@@ -930,6 +978,12 @@ importers:
       redis:
         specifier: 6.4.0
         version: 6.4.0
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(patch_hash=fb300c86b704c43e583bc289caea33c4c655c7ed77c88f10e9706eb2f0c6d252)(vite@8.4.4)
 
   packages/treasury-sdk:
     dependencies:
