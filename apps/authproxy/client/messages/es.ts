@@ -25,6 +25,7 @@ export const es: Messages = {
         reEnable: "Reactivar",
         revoke: "Revocar",
         revokedBadge: "Revocada",
+        revokedByAdminBadge: "Revocada por un admin",
     },
     home: {
         title: "Tinyburg Authproxy",
@@ -35,7 +36,7 @@ export const es: Messages = {
         howItWorksIntro:
             "El proxy firma tus solicitudes antes de reenviarlas a Nimblebit, así que nunca tocas salts ni hashes. Autentícate con una clave de API como token bearer:",
         howItWorksScopes:
-            "Cada clave lleva scopes, uno por familia de endpoints, y su propio límite de solicitudes. Inicia sesión con tu cuenta de Tinyburg para crear tú mismo claves de solo lectura, ver las claves que tienes y rotar las que se filtren.",
+            "Cada clave lleva scopes, uno por familia de endpoints, y un límite de solicitudes. Inicia sesión con tu cuenta de Tinyburg para crear tú mismo claves de solo lectura, ver las claves que tienes y rotar las que se filtren.",
         sdkHeading: "Usa el SDK",
         sdkIntroBefore: "Este proxy sirve las mismas definiciones de endpoints a partir de las cuales está construido ",
         sdkIntroAfter:
@@ -46,7 +47,7 @@ export const es: Messages = {
         testKeysHeading: "Claves de prueba públicas",
         testKeysIntro: "Existen dos claves compartidas para probar. Tienen límite de solicitudes por dirección IP:",
         testKeysOutro:
-            "Las claves personales tienen límite por clave y empiezan con 10 solicitudes por minuto. ¿Necesitas scopes de escritura o un límite mayor? Escríbenos en Discord.",
+            "Las claves personales tienen límite por cuenta: al principio, todas las tuyas comparten 10 solicitudes por minuto. ¿Necesitas scopes de escritura o un límite mayor? Escríbenos en Discord.",
         footerBefore: "Parte de ",
         footerAfter: ", sin afiliación con Nimblebit.",
     },
@@ -68,7 +69,8 @@ export const es: Messages = {
         headingFor: (name) => `Claves de API de ${name}`,
         signOut: "Cerrar sesión",
         sectionHeading: "Tus claves de API",
-        sectionIntro: "Rota cualquier clave que se te haya podido filtrar y elimina las que ya no uses.",
+        sectionIntro:
+            "Rota cualquier clave que se te haya podido filtrar y elimina las que ya no uses. Las claves con el mismo límite lo comparten.",
         loading: "Cargando tus claves...",
         loadFailed: "No pudimos cargar tus claves. Inténtalo de nuevo.",
         emptyState: "Aún no hay claves. Crea una y empieza a llamar al proxy.",

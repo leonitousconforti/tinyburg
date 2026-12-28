@@ -1,4 +1,6 @@
-import { Context, Effect, Layer, Schema, SchemaGetter, SchemaTransformation } from "effect";
+import type { SqlError } from "effect/sql";
+
+import { Context, Effect, Layer, Option, Schema, SchemaGetter, SchemaTransformation } from "effect";
 import { Model } from "effect/schema";
 import { SqlClient, SqlModel, SqlSchema } from "effect/sql";
 
@@ -50,6 +52,8 @@ export const ApiKeyValue = Schema.Union([
 export class ApiKey extends Model.Class<ApiKey>("ApiKey")({
     id: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)).pipe(Model.GeneratedByDb),
     revoked: Schema.Boolean.pipe(Model.FieldExcept(["insert"])),
+    // An admin's revoke sets both. The owner can undo only their own.
+    revokedByAdmin: Schema.Boolean.pipe(Model.FieldExcept(["insert"])),
     lastUsedAt: Model.DateTimeUpdateFromDate,
     createdAt: Model.DateTimeInsertFromDate,
     key: ApiKeyValue.pipe(Model.FieldExcept(["insert"])),
@@ -113,6 +117,32 @@ export class Repository extends Context.Service<Repository>()("@tinyburg/authpro
             `,
         });
 
+        /**
+         * Inserts a key, or nothing when its owner already holds `maxKeys`. The
+         * lock makes creates for one owner take turns. Without it, several at
+         * once would all count the same keys and all pass.
+         */
+        const insertForOwner = (ownerSub: string, maxKeys: number, apiKey: typeof ApiKey.insert.Type) =>
+            sql.withTransaction(
+                Effect.gen(function* () {
+                    yield* sql`SELECT pg_advisory_xact_lock(hashtext(${ownerSub}))`;
+                    const { count } = yield* countForOwner(ownerSub);
+                    return count < maxKeys ? Option.some(yield* repoByKey.insert(apiKey)) : Option.none();
+                })
+            );
+
+        const findForOwner = SqlSchema.findOneOption({
+            Request: Schema.Struct({ key: Schema.String.check(Schema.isUUID()), ownerSub: Schema.String }),
+            Result: ApiKey.select,
+            execute: ({ key, ownerSub }) => sql`
+                SELECT * FROM api_keys
+                WHERE key = ${key} AND owner_sub = ${ownerSub}
+            `,
+        });
+
+        // An owner can neither undo an admin's revoke nor swap the key for
+        // another, so these three change nothing about a key an admin revoked.
+
         const rotateForOwner = SqlSchema.findOneOption({
             Request: Schema.Struct({
                 key: Schema.String.check(Schema.isUUID()),
@@ -121,7 +151,7 @@ export class Repository extends Context.Service<Repository>()("@tinyburg/authpro
             Result: ApiKey.select,
             execute: ({ key, ownerSub }) => sql`
                 UPDATE api_keys SET key = gen_random_uuid()
-                WHERE key = ${key} AND owner_sub = ${ownerSub}
+                WHERE key = ${key} AND owner_sub = ${ownerSub} AND NOT revoked_by_admin
                 RETURNING *
             `,
         });
@@ -135,7 +165,7 @@ export class Repository extends Context.Service<Repository>()("@tinyburg/authpro
             Result: ApiKey.select,
             execute: ({ key, ownerSub, revoked }) => sql`
                 UPDATE api_keys SET revoked = ${revoked}
-                WHERE key = ${key} AND owner_sub = ${ownerSub}
+                WHERE key = ${key} AND owner_sub = ${ownerSub} AND (${revoked} OR NOT revoked_by_admin)
                 RETURNING *
             `,
         });
@@ -145,10 +175,34 @@ export class Repository extends Context.Service<Repository>()("@tinyburg/authpro
             Result: Schema.Struct({ key: Schema.String }),
             execute: ({ key, ownerSub }) => sql`
                 DELETE FROM api_keys
-                WHERE key = ${key} AND owner_sub = ${ownerSub}
+                WHERE key = ${key} AND owner_sub = ${ownerSub} AND NOT revoked_by_admin
                 RETURNING key::text
             `,
         });
+
+        /** Writes only what it is given, so it cannot undo a change made at the same moment. */
+        const changeByKey = SqlSchema.findOneOption({
+            Request: Schema.Struct({
+                key: ApiKeyValue,
+                changes: Schema.Struct({
+                    scopes: Schema.optionalKey(ApiKey.fields.scopes),
+                    revoked: Schema.optionalKey(ApiKey.fields.revoked),
+                    revokedByAdmin: Schema.optionalKey(ApiKey.fields.revokedByAdmin),
+                    rateLimitLimit: Schema.optionalKey(ApiKey.fields.rateLimitLimit),
+                    rateLimitWindow: Schema.optionalKey(ApiKey.fields.rateLimitWindow),
+                }),
+            }),
+            Result: ApiKey.select,
+            execute: ({ changes, key }) => sql`
+                UPDATE api_keys SET ${sql.update(changes)}
+                WHERE key = ${key}
+                RETURNING *
+            `,
+        });
+
+        /** Writes nothing else, so it cannot undo a change made since the key was read. */
+        const touchLastUsedAt = (key: string): Effect.Effect<void, SqlError.SqlError, never> =>
+            Effect.asVoid(sql`UPDATE api_keys SET last_used_at = NOW() WHERE key = ${key}`);
 
         const seededNoneApiKey = repoByKey.findById(NONE_API_KEY);
         const seededReadonlyApiKey = repoByKey.findById(READONLY_API_KEY);
@@ -157,10 +211,13 @@ export class Repository extends Context.Service<Repository>()("@tinyburg/authpro
             ...repoByKey,
             listAll,
             listForOwner,
-            countForOwner,
+            insertForOwner,
+            findForOwner,
             rotateForOwner,
             setRevokedForOwner,
             deleteForOwner,
+            changeByKey,
+            touchLastUsedAt,
 
             /** The none API key will permit no scopes. */
             seededNoneApiKey,

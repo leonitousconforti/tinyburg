@@ -257,7 +257,7 @@ const keyRow = KeysPageDef.fragment(
                         key.revoked &&
                             h.span
                                 .class("font-pixel rounded bg-red-700 px-2 py-1 text-[0.5rem] text-white")
-                                .children(shared.revokedBadge)
+                                .children(key.revokedByAdmin ? shared.revokedByAdminBadge : shared.revokedBadge)
                     ),
                 Option.match(key.description, {
                     onSome: (description) => h.p.class("font-mono text-lg text-gray-600").children(description),
@@ -278,24 +278,27 @@ const keyRow = KeysPageDef.fragment(
                         .attr("type", "button")
                         .on("click", KeysPageMessage.ClickedCopy({ key: key.key }))
                         .children(msgs.copy),
-                    h.button
-                        .class(smallButton)
-                        .attrs({ type: "button", title: msgs.rotateTitle })
-                        .disabled(busy)
-                        .on("click", KeysPageMessage.ClickedRotate({ key: key.key }))
-                        .children(busy ? "..." : msgs.rotate),
-                    h.button
-                        .class(smallButton)
-                        .attr("type", "button")
-                        .disabled(busy)
-                        .on("click", KeysPageMessage.ClickedSetRevoked({ key: key.key, revoked: !key.revoked }))
-                        .children(busy ? "..." : key.revoked ? shared.reEnable : shared.revoke),
-                    h.button
-                        .class(dangerButton)
-                        .attr("type", "button")
-                        .disabled(busy)
-                        .on("click", KeysPageMessage.ClickedDelete({ key: key.key }))
-                        .children(busy ? "..." : armed ? shared.reallyDelete : shared.delete)
+                    // The owner can neither undo an admin's revoke nor swap the key.
+                    !key.revokedByAdmin && [
+                        h.button
+                            .class(smallButton)
+                            .attrs({ type: "button", title: msgs.rotateTitle })
+                            .disabled(busy)
+                            .on("click", KeysPageMessage.ClickedRotate({ key: key.key }))
+                            .children(busy ? "..." : msgs.rotate),
+                        h.button
+                            .class(smallButton)
+                            .attr("type", "button")
+                            .disabled(busy)
+                            .on("click", KeysPageMessage.ClickedSetRevoked({ key: key.key, revoked: !key.revoked }))
+                            .children(busy ? "..." : key.revoked ? shared.reEnable : shared.revoke),
+                        h.button
+                            .class(dangerButton)
+                            .attr("type", "button")
+                            .disabled(busy)
+                            .on("click", KeysPageMessage.ClickedDelete({ key: key.key }))
+                            .children(busy ? "..." : armed ? shared.reallyDelete : shared.delete),
+                    ]
                 )
             );
     }
